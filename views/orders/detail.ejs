@@ -1,0 +1,174 @@
+<%- include('../partials/head') %>
+<%
+  var cogs = items.reduce(function(s,i){ return s + i.qty * i.unit_cost; }, 0);
+  var profit = order.total - cogs - order.shipping_cost_actual;
+%>
+<div class="page-head">
+  <div>
+    <h1 class="page-title">طلب <span class="mono"><%= order.order_number %></span></h1>
+    <div class="page-sub">
+      <span class="badge badge--<%= STATUS[order.status].cls %>"><%= STATUS[order.status].ar %></span>
+      · <%= fmtDate(order.created_at) %> · <%= order.source === 'web' ? 'من الموقع' : order.source %>
+    </div>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--ghost btn--sm" href="/admin/orders">كل الطلبات</a>
+    <a class="btn btn--sm" href="/admin/orders/<%= order.id %>/print" target="_blank" rel="noopener">طباعة الفاتورة</a>
+  </div>
+</div>
+
+<div class="grid grid-2-1">
+  <div>
+    <div class="card" style="margin-top:0">
+      <div class="card__head"><div class="card__title">المنتجات</div><div class="card__sub"><%= items.length %> سطر</div></div>
+      <div class="card__body card__body--flush">
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>المنتج</th><th>التركيبة</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead>
+            <tbody>
+            <% items.forEach(function(i){ %>
+              <tr>
+                <td><div class="t-title"><%= i.product_name %></div><div class="t-sub"><%= i.sku || '' %></div></td>
+                <td class="t-sub"><%= i.variant_label || '—' %></td>
+                <td class="num"><%= i.qty %></td>
+                <td class="num"><%= money(i.unit_price) %></td>
+                <td class="num"><%= money(i.line_total) %></td>
+              </tr>
+            <% }); %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card__body" style="border-top:1px solid var(--line)">
+        <dl class="kv" style="max-width:340px;margin-inline-start:auto">
+          <dt>إجمالي المنتجات</dt><dd class="num"><%= money(order.subtotal) %></dd>
+          <dt>الخصم <%= order.coupon_code ? '(' + order.coupon_code + ')' : '' %></dt><dd class="num">− <%= money(order.discount_total) %></dd>
+          <dt>الشحن المحصّل</dt><dd class="num"><%= money(order.shipping_total) %></dd>
+          <dt style="font-weight:700;color:var(--ink)">الإجمالي</dt><dd class="num" style="font-weight:700"><%= money(order.total) %></dd>
+          <dt>تكلفة البضاعة</dt><dd class="num muted"><%= money(cogs) %></dd>
+          <dt>تكلفة الشحن الفعلية</dt><dd class="num muted"><%= money(order.shipping_cost_actual) %></dd>
+          <dt>الربح التقديري</dt><dd class="num"><span class="badge <%= profit >= 0 ? 'badge--delivered' : 'badge--cancelled' %>"><%= money(profit) %></span></dd>
+        </dl>
+        <p class="help" style="text-align:left">الربح = الإجمالي − تكلفة البضاعة − تكلفة الشحن الفعلية. المصاريف التشغيلية غير محسوبة.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__head"><div class="card__title">سجل حالات الطلب</div></div>
+      <div class="card__body">
+        <ul class="list-plain">
+          <% history.forEach(function(h){ %>
+            <li>
+              <span class="badge badge--<%= STATUS[h.to_status] ? STATUS[h.to_status].cls : 'muted' %>"><%= STATUS[h.to_status] ? STATUS[h.to_status].ar : h.to_status %></span>
+              <span class="num t-sub"><%= fmtDate(h.created_at) %></span>
+              <span class="t-sub">· <%= h.user_name %></span>
+              <% if (h.note) { %><span class="t-sub">— <%= h.note %></span><% } %>
+            </li>
+          <% }); %>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card" style="margin-top:0">
+      <div class="card__head"><div class="card__title">العميل والتوصيل</div></div>
+      <div class="card__body">
+        <dl class="kv">
+          <dt>الاسم</dt><dd><%= order.customer_name %></dd>
+          <dt>الهاتف</dt><dd class="num" dir="ltr"><%= order.customer_phone %></dd>
+          <% if (order.phone_alt) { %><dt>رقم بديل</dt><dd class="num" dir="ltr"><%= order.phone_alt %></dd><% } %>
+          <dt>المحافظة</dt><dd><%= order.governorate_name || '—' %></dd>
+          <dt>المدينة</dt><dd><%= order.city || '—' %></dd>
+          <dt>العنوان</dt><dd><%= order.address || '—' %></dd>
+          <% if (order.notes_customer) { %><dt>ملاحظات العميل</dt><dd><%= order.notes_customer %></dd><% } %>
+        </dl>
+        <% if (order.payment_method !== 'cod') { %>
+          <div class="divider"></div>
+          <dl class="kv">
+            <dt>طريقة الدفع</dt><dd><%= order.payment_method === 'instapay' ? 'إنستاباي' : 'فودافون كاش' %></dd>
+            <dt>إيصال التحويل</dt>
+            <dd><% if (order.payment_receipt_path) { %><a href="<%= order.payment_receipt_path %>" target="_blank" rel="noopener">افتح صورة الإيصال</a> <span class="num muted"><%= order.payment_receipt_at ? fmtDate(order.payment_receipt_at) : '' %></span><% } else { %><span class="badge badge--cancelled">لم يُرفع بعد</span><% } %></dd>
+          </dl>
+        <% } %>
+        <% if (order.utm_source || order.utm_campaign) { %>
+          <dl class="kv">
+            <dt>مصدر الطلب</dt><dd class="num" dir="ltr"><%= [order.utm_source, order.utm_medium, order.utm_campaign].filter(Boolean).join(' / ') %></dd>
+          </dl>
+        <% } %>
+        <% if (customer) { %>
+          <a class="btn btn--ghost btn--sm btn--block" style="margin-top:12px" href="/admin/customers/<%= customer.id %>">ملف العميل وسجل مشترياته</a>
+        <% } %>
+        <div class="divider"></div>
+        <a class="btn btn--ghost btn--sm btn--block" href="tel:<%= order.customer_phone %>">اتصال</a>
+        <a class="btn btn--ghost btn--sm btn--block" style="margin-top:6px" href="https://wa.me/<%= order.customer_phone.replace(/^0/, '20') %>" target="_blank" rel="noopener">واتساب</a>
+        <a class="btn btn--ghost btn--sm btn--block" style="margin-top:6px" target="_blank" rel="noopener"
+           href="https://wa.me/<%= order.customer_phone.replace(/^0/, '20') %>?text=<%= encodeURIComponent(waText) %>">إبلاغ العميل بالطلب</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__head"><div class="card__title">تغيير الحالة</div></div>
+      <div class="card__body">
+        <form method="post" action="/admin/orders/<%= order.id %>/status">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <div class="stack">
+            <div class="field">
+              <label class="label">الحالة الجديدة</label>
+              <select class="select" name="status">
+                <% STATUS_ORDER.forEach(function(s){ %>
+                  <option value="<%= s %>" <%= order.status === s ? 'selected' : '' %>><%= STATUS[s].ar %></option>
+                <% }); %>
+              </select>
+            </div>
+            <div class="field">
+              <label class="label">ملاحظة داخلية على التغيير</label>
+              <input class="input" name="note" placeholder="اختياري">
+            </div>
+            <div class="field">
+              <label class="label">سبب الإلغاء / المرتجع / فشل التسليم</label>
+              <input class="input" name="reason" placeholder="مطلوب في الحالات دي">
+            </div>
+            <button class="btn btn--block">تحديث الحالة</button>
+          </div>
+        </form>
+        <p class="help" style="margin-top:8px">
+          التسليم بيخصم المخزون نهائيًا · الإلغاء أو فشل التسليم بيرجّع الحجز · المرتجع بيرجّع الكمية للمخزون.
+        </p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__head"><div class="card__title">الشحن والتتبع</div></div>
+      <div class="card__body">
+        <form method="post" action="/admin/orders/<%= order.id %>/tracking">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <div class="stack">
+            <div class="field"><label class="label">شركة الشحن</label><input class="input" name="shipping_company" value="<%= order.shipping_company || '' %>"></div>
+            <div class="field"><label class="label">رقم البوليصة / التتبع</label><input class="input" dir="ltr" name="tracking_number" value="<%= order.tracking_number || '' %>"></div>
+            <div class="field"><label class="label">تكلفة الشحن الفعلية</label><input class="input num" name="shipping_cost_actual" value="<%= order.shipping_cost_actual ? order.shipping_cost_actual / 100 : '' %>"><span class="help">اللي بتدفعه للمندوب — بتدخل في تقرير الربح</span></div>
+            <button class="btn btn--ghost btn--block">حفظ بيانات الشحن</button>
+          </div>
+        </form>
+        <div class="divider"></div>
+        <form method="post" action="/admin/orders/<%= order.id %>/shipping-total">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <div class="field"><label class="label">تعديل الشحن المحصّل من العميل</label><input class="input num" name="shipping_total" value="<%= order.shipping_total / 100 %>"></div>
+          <button class="btn btn--ghost btn--sm btn--block" style="margin-top:8px">تحديث الإجمالي</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card__head"><div class="card__title">ملاحظات داخلية</div><div class="card__sub">لا تظهر للعميل</div></div>
+      <div class="card__body">
+        <form method="post" action="/admin/orders/<%= order.id %>/notes">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <textarea class="textarea" name="notes_internal" rows="4"><%= order.notes_internal || '' %></textarea>
+          <button class="btn btn--ghost btn--sm btn--block" style="margin-top:8px">حفظ الملاحظات</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/foot') %>

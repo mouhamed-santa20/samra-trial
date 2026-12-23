@@ -1,0 +1,135 @@
+<%- include('partials/head') %>
+<div class="page-head">
+  <div>
+    <h1 class="page-title">لوحة SAMRA</h1>
+    <div class="page-sub">نظرة سريعة على المتجر · <%= fmtDay(today) %></div>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--ghost btn--sm" href="/admin/products/new">+ منتج جديد</a>
+    <a class="btn btn--sm" href="/admin/orders?status=new">الطلبات الجديدة</a>
+  </div>
+</div>
+
+<div class="grid grid-4">
+  <div class="kpi">
+    <div class="kpi__label">طلبات النهاردة</div>
+    <div class="kpi__value num"><%= todayAgg.n %></div>
+    <div class="kpi__foot num">بقيمة <%= money(todayAgg.sum) %><% if (todayAgg.voided) { %> · <%= todayAgg.voided %> ملغي/مرتجع<% } %></div>
+  </div>
+  <div class="kpi kpi--ink">
+    <div class="kpi__label">مبيعات مسلّمة هذا الشهر</div>
+    <div class="kpi__value num"><%= money(monthAgg.delivered) %></div>
+    <div class="kpi__foot num">الشهر الصافي <%= money(monthAgg.gross) %> · <%= monthAgg.n %> طلب<% if (monthAgg.voided_count) { %> · <%= monthAgg.voided_count %> مستبعد<% } %></div>
+  </div>
+  <div class="kpi">
+    <div class="kpi__label">طلبات مفتوحة</div>
+    <div class="kpi__value num"><%= openCount %></div>
+    <div class="kpi__foot">جديد · تأكيد · تجهيز · شحن · توصيل</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi__label">العملاء المسجّلون</div>
+    <div class="kpi__value num"><%= stats.customers %></div>
+    <div class="kpi__foot num"><%= stats.products %> منتج نشط في المتجر</div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:18px">
+  <div class="card__head">
+    <div>
+      <div class="card__title">الطلبات الفعلية · آخر ١٤ يوم</div>
+      <div class="card__sub">بدون الملغي والمرتجع وفشل التسليم<% if (voidedSeries) { %> · <%= voidedSeries %> طلب مستبعد<% } %></div>
+    </div>
+    <div class="card__actions"><a class="btn btn--ghost btn--sm" href="/admin/reports?range=30d">التقرير الكامل</a></div>
+  </div>
+  <div class="card__body">
+    <div class="chart">
+      <% byDay.forEach(function(d){ %>
+        <div class="bar" style="height:<%= Math.max(2, Math.round(d.s / maxS * 100)) %>%" title="<%= d.d %> · <%= money(d.s) %> · <%= d.n %> طلب"><span><%= d.d.slice(8) %></span></div>
+      <% }); %>
+    </div>
+    <div class="chart-legend"><span>أعلى يوم: <span class="num"><%= money(maxS) %></span></span></div>
+  </div>
+</div>
+
+<div class="grid grid-2" style="margin-top:18px">
+  <div class="card" style="margin-top:0">
+    <div class="card__head"><div class="card__title">حالات الطلبات</div></div>
+    <div class="card__body card__body--flush">
+      <div class="table-wrap">
+        <table class="table table--compact">
+          <tbody>
+          <% STATUS_ORDER.forEach(function(s){ %>
+            <tr>
+              <td><span class="badge badge--<%= STATUS[s].cls %>"><%= STATUS[s].ar %></span></td>
+              <td class="num t-right"><a href="/admin/orders?status=<%= s %>"><%= counts[s] || 0 %></a></td>
+            </tr>
+          <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:0">
+    <div class="card__head">
+      <div>
+        <div class="card__title">تنبيه مخزون</div>
+        <div class="card__sub">أصناف خلصت أو قربت تخلص</div>
+      </div>
+      <div class="card__actions"><a class="btn btn--ghost btn--sm" href="/admin/products">كل المنتجات</a></div>
+    </div>
+    <div class="card__body card__body--flush">
+      <% if (!lowStock.length) { %>
+        <div class="empty"><h3>المخزون تمام</h3><p>مفيش أصناف تحت حد التنبيه.</p></div>
+      <% } else { %>
+      <div class="table-wrap">
+        <table class="table table--compact">
+          <thead><tr><th>المنتج</th><th>المتاح</th><th></th></tr></thead>
+          <tbody>
+          <% lowStock.forEach(function(v){ var avail = v.stock_qty - v.reserved_qty; %>
+            <tr>
+              <td>
+                <div class="t-title"><%= v.name_ar %></div>
+                <div class="t-sub"><%= [v.color, v.size].filter(Boolean).join(' · ') %></div>
+              </td>
+              <td class="num"><span class="badge <%= avail <= 0 ? 'badge--cancelled' : 'badge--preparing' %>"><%= avail %></span></td>
+              <td class="t-right"><a class="btn btn--ghost btn--sm" href="/admin/products/<%= v.product_id %>#variants">تعديل</a></td>
+            </tr>
+          <% }); %>
+          </tbody>
+        </table>
+      </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:18px">
+  <div class="card__head">
+    <div class="card__title">أحدث الطلبات</div>
+    <div class="card__actions"><a class="btn btn--ghost btn--sm" href="/admin/orders">كل الطلبات</a></div>
+  </div>
+  <div class="card__body card__body--flush">
+    <% if (!recent.length) { %>
+      <div class="empty"><h3>مفيش طلبات لسه</h3><p>أول ما يجيلك طلب من الموقع هيظهر هنا.</p></div>
+    <% } else { %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>الطلب</th><th>العميل</th><th>الحالة</th><th>الإجمالي</th><th>التاريخ</th></tr></thead>
+        <tbody>
+        <% recent.forEach(function(o){ %>
+          <tr>
+            <td><a href="/admin/orders/<%= o.id %>" class="mono"><%= o.order_number %></a></td>
+            <td><div class="t-title"><%= o.customer_name %></div><div class="t-sub num" dir="ltr"><%= o.customer_phone %></div></td>
+            <td><span class="badge badge--<%= STATUS[o.status].cls %>"><%= STATUS[o.status].ar %></span></td>
+            <td class="num"><%= money(o.total) %></td>
+            <td class="num t-sub"><%= fmtDate(o.created_at) %></td>
+          </tr>
+        <% }); %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+</div>
+<%- include('partials/foot') %>

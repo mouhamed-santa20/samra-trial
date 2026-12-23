@@ -1,0 +1,27 @@
+{
+  "name": "samra-store",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "start": "node scripts/boot.js && node src/server.js",
+    "boot": "node scripts/boot.js",
+    "migrate": "node src/db.js migrate",
+    "seed:demo": "node scripts/seed-demo.js",
+    "seed:clear": "node scripts/seed-clear.js",
+    "backup": "node scripts/backup.js",
+    "test:admin": "node scripts/e2e.mjs",
+    "test:store": "node scripts/store-e2e.mjs"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "multer": "^2.5.0",
+    "puppeteer-core": "^26.3.0",
+    "sharp": "^0.35.6"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

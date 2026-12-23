@@ -1,0 +1,272 @@
+<%- include('../partials/head') %>
+<div class="page-head">
+  <div>
+    <h1 class="page-title"><%= isNew ? 'منتج جديد' : product.name_ar %></h1>
+    <div class="page-sub">
+      <% if (!isNew) { %><span class="mono"><%= product.slug %></span> · <% } %>كل البيانات بتتحفظ من هنا، مفيش حاجة مكتوبة في الكود
+    </div>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--ghost btn--sm" href="/admin/products">رجوع للمنتجات</a>
+
+  </div>
+</div>
+
+<div class="grid grid-2-1">
+  <div>
+    <form class="card" method="post" action="<%= isNew ? '/admin/products' : '/admin/products/' + product.id %>">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="card__head"><div class="card__title">بيانات المنتج</div></div>
+      <div class="card__body">
+        <div class="form-grid">
+          <div class="field field--full">
+            <label class="label">اسم المنتج <span class="req">*</span></label>
+            <input class="input" name="name_ar" value="<%= product ? product.name_ar : '' %>" required placeholder="مثال: جاكيت كشمير">
+          </div>
+          <div class="field">
+            <label class="label">الاسم بالإنجليزي (اختياري)</label>
+            <input class="input" name="name_en" dir="ltr" value="<%= product && product.name_en ? product.name_en : '' %>" placeholder="Cashmere Jacket">
+          </div>
+          <div class="field">
+            <label class="label">كود المنتج SKU</label>
+            <input class="input" name="sku" dir="ltr" value="<%= product && product.sku ? product.sku : '' %>" placeholder="SM-JK-001">
+          </div>
+          <div class="field field--full">
+            <label class="label">وصف مختصر</label>
+            <input class="input" name="short_desc" value="<%= product && product.short_desc ? product.short_desc : '' %>" placeholder="سطر واحد يظهر تحت الاسم">
+          </div>
+          <div class="field field--full">
+            <label class="label">الوصف الكامل</label>
+            <textarea class="textarea" name="description" rows="6"><%= product && product.description ? product.description : '' %></textarea>
+          </div>
+          <div class="field">
+            <label class="label">الخامة</label>
+            <input class="input" name="material" value="<%= product && product.material ? product.material : '' %>" placeholder="70% صوف · 30% كشمير">
+          </div>
+          <div class="field">
+            <label class="label">بلد المنشأ</label>
+            <input class="input" name="origin_country" value="<%= product && product.origin_country ? product.origin_country : '' %>" placeholder="مصر / تركيا">
+          </div>
+          <div class="field field--full">
+            <label class="label">تعليمات العناية</label>
+            <input class="input" name="care" value="<%= product && product.care ? product.care : '' %>" placeholder="غسيل جاف فقط">
+          </div>
+        </div>
+      </div>
+
+      <div class="card__head" style="border-top:1px solid var(--line)"><div class="card__title">السعر والتكلفة</div></div>
+      <div class="card__body">
+        <div class="form-grid form-grid--3">
+          <div class="field">
+            <label class="label">سعر البيع <span class="req">*</span></label>
+            <input class="input num" name="price" value="<%= product && product.price ? product.price / 100 : '' %>" inputmode="decimal" placeholder="2250">
+            <span class="help">بالجنيه</span>
+          </div>
+          <div class="field">
+            <label class="label">السعر قبل الخصم</label>
+            <input class="input num" name="compare_price" value="<%= product && product.compare_price ? product.compare_price / 100 : '' %>" inputmode="decimal" placeholder="اختياري">
+            <span class="help">يظهر مشطوب على المنتج</span>
+          </div>
+          <div class="field">
+            <label class="label">تكلفة الصنف</label>
+            <input class="input num" name="cost_price" value="<%= product && product.cost_price ? product.cost_price / 100 : '' %>" inputmode="decimal" placeholder="1200">
+            <span class="help">تدخل في حساب الربح</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card__head" style="border-top:1px solid var(--line)"><div class="card__title">النشر والتصنيف</div></div>
+      <div class="card__body">
+        <div class="form-grid">
+          <div class="field">
+            <label class="label">التصنيف</label>
+            <select class="select" name="category_id">
+              <option value="">بدون تصنيف</option>
+              <% cats.forEach(function(c){ %><option value="<%= c.id %>" <%= product && product.category_id === c.id ? 'selected' : '' %>><%= c.name_ar %></option><% }); %>
+            </select>
+          </div>
+          <div class="field">
+            <label class="label">ظهور المنتج</label>
+            <div class="stack" style="gap:6px">
+              <label class="check"><input type="checkbox" name="is_active" value="1" <%= !product || product.is_active ? 'checked' : '' %>> ظاهر في المتجر</label>
+              <label class="check"><input type="checkbox" name="is_featured" value="1" <%= product && product.is_featured ? 'checked' : '' %>> يظهر في «مختارات»</label>
+              <label class="check"><input type="checkbox" name="is_new" value="1" <%= product && product.is_new ? 'checked' : '' %>> ضمن وصل حديثًا</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card__head" style="border-top:1px solid var(--line)"><div class="card__title">تحسين محركات البحث</div></div>
+      <div class="card__body">
+        <div class="form-grid">
+          <div class="field">
+            <label class="label">عنوان الصفحة (SEO)</label>
+            <input class="input" name="seo_title" value="<%= product && product.seo_title ? product.seo_title : '' %>">
+          </div>
+          <div class="field">
+            <label class="label">الرابط (Slug)</label>
+            <input class="input" name="slug" dir="ltr" value="<%= product ? product.slug : '' %>" placeholder="cashmere-jacket">
+          </div>
+          <div class="field field--full">
+            <label class="label">الوصف التعريفي (Meta description)</label>
+            <input class="input" name="seo_description" value="<%= product && product.seo_description ? product.seo_description : '' %>">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn" type="submit"><%= isNew ? 'حفظ وإنشاء المنتج' : 'حفظ بيانات المنتج' %></button>
+          <span class="spacer"></span>
+          <% if (!isNew) { %><span class="help">آخر تحديث: <%= fmtDate(product.updated_at) %></span><% } %>
+        </div>
+      </div>
+    </form>
+
+    <% if (!isNew) { %>
+    <div class="card" id="variants">
+      <div class="card__head">
+        <div>
+          <div class="card__title">المخزون · لون × مقاس</div>
+          <div class="card__sub">كل خانة مخزون مستقل. سيب الخانة فاضية لو التركيبة مش متاحة.</div>
+        </div>
+        <div class="card__actions"><a class="btn btn--ghost btn--sm" href="/admin/attributes">إدارة الألوان والمقاسات</a></div>
+      </div>
+      <div class="card__body">
+        <% if (!colors.length || !sizes.length) { %>
+          <div class="empty"><h3>محتاج ألوان ومقاسات</h3><p>ضيف الألوان والمقاسات الأول من صفحة «الألوان والمقاسات».</p><a class="btn btn--sm" href="/admin/attributes">إضافة ألوان ومقاسات</a></div>
+        <% } else { %>
+        <form method="post" action="/admin/products/<%= product.id %>/variants">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <div class="table-wrap">
+            <table class="matrix">
+              <thead>
+                <tr>
+                  <th class="corner">اللون / المقاس</th>
+                  <% sizes.forEach(function(s){ %><th class="col"><%= s.name %></th><% }); %>
+                </tr>
+              </thead>
+              <tbody>
+              <% colors.forEach(function(c){ %>
+                <tr>
+                  <td class="rowhead">
+                    <% if (c.hex) { %><span class="swatch" style="background:<%= c.hex %>"></span><% } %><%= c.name_ar %>
+                  </td>
+                  <% sizes.forEach(function(s){ %>
+                    <%
+                      var v = variants.find(function(x){ return (x.color_id||0) === c.id && (x.size_id||0) === s.id; });
+                      var avail = v ? v.stock_qty - v.reserved_qty : null;
+                    %>
+                    <td class="<%= v ? '' : 'cell--off' %>">
+                      <input type="number" min="0" step="1" name="stock[<%= c.id %>:<%= s.id %>]" value="<%= v ? v.stock_qty : '' %>" placeholder="—">
+                      <% if (v) { %>
+                        <span class="avail <%= avail <= 0 ? 'out' : (avail <= (v.low_stock_alert||2) ? 'low' : '') %>">متاح <%= avail %><%= v.reserved_qty ? ' · محجوز ' + v.reserved_qty : '' %></span>
+                      <% } %>
+                    </td>
+                  <% }); %>
+                </tr>
+              <% }); %>
+              </tbody>
+            </table>
+          </div>
+          <div class="form-actions">
+            <button class="btn" type="submit">حفظ المخزون والأسعار</button>
+            <span class="help">المتاح = المخزون − المحجوز في طلبات مفتوحة.</span>
+          </div>
+
+          <% if (variants.length) { %>
+          <div class="divider"></div>
+          <div class="card__sub" style="margin-bottom:8px">إعدادات متقدمة لكل متغير (كود، سعر أو تكلفة مختلفة، حد تنبيه المخزون)</div>
+          <div class="table-wrap">
+            <table class="table table--compact">
+              <thead><tr><th>المتغير</th><th>كود SKU</th><th>سعر خاص</th><th>تكلفة خاصة</th><th>حد التنبيه</th><th>مخزون</th></tr></thead>
+              <tbody>
+              <% variants.forEach(function(v){
+                   var col = colors.find(function(c){ return c.id === v.color_id; });
+                   var sz = sizes.find(function(s){ return s.id === v.size_id; });
+                   var key = (v.color_id||0) + ':' + (v.size_id||0);
+              %>
+                <tr>
+                  <td class="t-title"><%= [col ? col.name_ar : '', sz ? sz.name : ''].filter(Boolean).join(' · ') %></td>
+                  <td><input class="input input--sm mono" dir="ltr" name="sku[<%= key %>]" value="<%= v.sku || '' %>" style="min-width:170px;white-space:nowrap"></td>
+                  <td><input class="input input--sm num" name="price[<%= key %>]" value="<%= v.price_override ? v.price_override / 100 : '' %>" placeholder="—"></td>
+                  <td><input class="input input--sm num" name="cost[<%= key %>]" value="<%= v.cost_override ? v.cost_override / 100 : '' %>" placeholder="—"></td>
+                  <td><input class="input input--sm num" name="alert[<%= key %>]" value="<%= v.low_stock_alert %>"></td>
+                  <td class="num"><%= v.stock_qty %></td>
+                </tr>
+              <% }); %>
+              </tbody>
+            </table>
+          </div>
+          <div class="form-actions"><button class="btn" type="submit">حفظ الإعدادات المتقدمة</button></div>
+          <% } %>
+        </form>
+        <% } %>
+      </div>
+    </div>
+    <% } %>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card__head"><div class="card__title">ملخص</div></div>
+      <div class="card__body">
+        <dl class="kv">
+          <dt>الحالة</dt><dd><% if (isNew) { %>جديد<% } else if (product.is_active) { %><span class="badge badge--ok">ظاهر في المتجر</span><% } else { %><span class="badge badge--off">مخفي</span><% } %></dd>
+          <dt>المتغيرات</dt><dd class="num"><%= variants.length %></dd>
+          <dt>المتاح</dt><dd class="num"><%= variants.reduce(function(s,v){ return s + (v.stock_qty - v.reserved_qty); }, 0) %></dd>
+          <% if (!isNew) { %><dt>آخر تحديث</dt><dd class="num"><%= fmtDate(product.updated_at) %></dd><% } %>
+        </dl>
+        <p class="help" style="margin-top:12px">التصنيف والحالة والوصف كله بيتحفظ من فورم «بيانات المنتج» على اليمين.</p>
+      </div>
+    </div>
+
+    <% if (!isNew) { %>
+    <div class="card">
+      <div class="card__head"><div class="card__title">صور المنتج</div><div class="card__sub"><%= images.length %> صورة</div></div>
+      <div class="card__body">
+        <% if (images.length) { %>
+        <div class="grid grid-3" style="gap:8px;margin-bottom:14px">
+          <% images.forEach(function(img){ %>
+            <div>
+              <img src="<%= img.path %>" alt="" style="width:100%;aspect-ratio:4/5;object-fit:cover;border:1px solid var(--line);border-radius:2px">
+              <form method="post" action="/admin/products/<%= product.id %>/images/<%= img.id %>/delete" style="margin-top:4px">
+                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                <button class="btn btn--danger btn--sm btn--block">حذف</button>
+              </form>
+            </div>
+          <% }); %>
+        </div>
+        <% } %>
+        <form method="post" action="/admin/products/<%= product.id %>/images" enctype="multipart/form-data">
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+          <div class="field">
+            <label class="label">أضف صور (JPG/PNG، بتتحول WebP تلقائيًا)</label>
+            <span class="help">صورة تظهر القطعة كاملة من غير قص — الموقع بيعرض الصورة كاملة بدون اقتصاص.</span>
+            <input class="input" type="file" name="images" accept="image/*" multiple>
+          </div>
+          <button class="btn btn--ghost btn--sm btn--block" style="margin-top:10px">رفع الصور</button>
+        </form>
+      </div>
+    </div>
+    <% } else { %>
+    <div class="card">
+      <div class="card__body"><p class="help">بعد ما تحفظ المنتج هتقدر ترفع الصور وتضيف المخزون للألوان والمقاسات.</p></div>
+    </div>
+    <% } %>
+  </div>
+</div>
+<script>
+(function(){
+  var dirty = false;
+  document.querySelectorAll('form').forEach(function(f){
+    f.addEventListener('input', function(){ dirty = true; });
+    f.addEventListener('change', function(){ dirty = true; });
+    f.addEventListener('submit', function(){ dirty = false; });
+  });
+  window.addEventListener('beforeunload', function(e){
+    if (!dirty) return;
+    e.preventDefault();
+    e.returnValue = '';
+    return '';
+  });
+})();
+</script>
+<%- include('../partials/foot') %>

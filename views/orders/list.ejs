@@ -1,0 +1,70 @@
+<%- include('../partials/head') %>
+<div class="page-head">
+  <div>
+    <h1 class="page-title">الطلبات</h1>
+    <div class="page-sub"><%= total %> طلب في النتيجة · بإجمالي <span class="num"><%= money(sum) %></span></div>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--sm" href="/admin/orders/new">+ طلب يدوي</a>
+    <a class="btn btn--ghost btn--sm" href="/admin/orders/export.csv?q=<%= q.q || '' %>&status=<%= q.status || '' %>&from=<%= q.from || '' %>&to=<%= q.to || '' %>">تصدير CSV</a>
+  </div>
+</div>
+
+<div class="tabs">
+  <a href="/admin/orders" class="<%= !q.status ? 'active' : '' %>">الكل <span class="n"><%= counts.all || 0 %></span></a>
+  <% STATUS_ORDER.forEach(function(s){ %>
+    <a href="/admin/orders?status=<%= s %>" class="<%= q.status === s ? 'active' : '' %>"><%= STATUS[s].ar %> <span class="n"><%= counts[s] || 0 %></span></a>
+  <% }); %>
+</div>
+
+<div class="card" style="margin-top:0">
+  <div class="card__body">
+    <form class="filters" method="get" action="/admin/orders">
+      <input type="hidden" name="status" value="<%= q.status || '' %>">
+      <div class="field field--grow">
+        <label class="label">بحث</label>
+        <input class="input" name="q" value="<%= q.q || '' %>" placeholder="رقم الطلب / اسم العميل / الهاتف">
+      </div>
+      <div class="field"><label class="label">من تاريخ</label><input class="input" type="date" name="from" value="<%= q.from || '' %>"></div>
+      <div class="field"><label class="label">إلى تاريخ</label><input class="input" type="date" name="to" value="<%= q.to || '' %>"></div>
+      <button class="btn btn--ghost">تصفية</button>
+      <a class="btn btn--link" href="/admin/orders">مسح</a>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card__body card__body--flush">
+    <% if (!rows.length) { %>
+      <div class="empty"><h3>مفيش طلبات في الفلتر ده</h3><p>جرّب تغيّر الحالة أو التاريخ.</p></div>
+    <% } else { %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>رقم الطلب</th><th>العميل</th><th>المحافظة</th><th>القطع</th><th>الإجمالي</th><th>الحالة</th><th>التاريخ</th></tr></thead>
+        <tbody>
+        <% rows.forEach(function(o){ %>
+          <tr>
+            <td><a class="mono" href="/admin/orders/<%= o.id %>"><%= o.order_number %></a></td>
+            <td><div class="t-title"><%= o.customer_name %></div><div class="t-sub num" dir="ltr"><%= o.customer_phone %></div></td>
+            <td class="t-sub"><%= o.governorate_name || '—' %></td>
+            <td class="num t-sub"><%= o.items %></td>
+            <td class="num"><%= money(o.total) %></td>
+            <td><span class="badge badge--<%= STATUS[o.status].cls %>"><%= STATUS[o.status].ar %></span></td>
+            <td class="num t-sub"><%= fmtDate(o.created_at) %></td>
+          </tr>
+        <% }); %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+</div>
+
+<% if (pages > 1) { %>
+<div class="row" style="margin-top:16px;justify-content:center">
+  <% for (let i = 1; i <= pages; i++) { %>
+    <a class="btn btn--sm <%= i === page ? '' : 'btn--ghost' %>" href="?page=<%= i %>&q=<%= q.q || '' %>&status=<%= q.status || '' %>&from=<%= q.from || '' %>&to=<%= q.to || '' %>"><%= i %></a>
+  <% } %>
+</div>
+<% } %>
+<%- include('../partials/foot') %>

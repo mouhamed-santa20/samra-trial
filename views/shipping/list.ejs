@@ -1,0 +1,80 @@
+<%- include('../partials/head') %>
+<div class="page-head">
+  <div>
+    <h1 class="page-title">الشحن والمحافظات</h1>
+    <div class="page-sub">سعر الشحن بيتحدد لكل محافظة، والشحن المجاني فوق حد معين</div>
+  </div>
+</div>
+
+<form method="post" action="/admin/shipping">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="card" style="margin-top:0">
+    <div class="card__head"><div class="card__title">قواعد عامة</div></div>
+    <div class="card__body">
+      <div class="form-grid form-grid--3">
+        <div class="field">
+          <label class="label">شحن مجاني فوق</label>
+          <input class="input num" name="free_shipping_threshold" value="<%= s.free_shipping_threshold ? s.free_shipping_threshold / 100 : '' %>" placeholder="0 = بدون شحن مجاني">
+          <span class="help">القيمة بالجنيه. صفر = الخدمة موقوفة.</span>
+        </div>
+        <div class="field">
+          <label class="label">ملاحظة الشحن للعميل</label>
+          <input class="input" name="shipping_note" value="<%= s.shipping_note || '' %>" placeholder="الشحن خلال ٢–٥ أيام عمل">
+        </div>
+        <div class="field">
+          <label class="label">ملاحظة الاستبدال والاسترجاع</label>
+          <input class="input" name="return_policy_note" value="<%= s.return_policy_note || '' %>" placeholder="استبدال خلال ١٤ يوم بشرط عدم الاستخدام">
+        </div>
+        <div class="field">
+          <label class="label">تكلفة الشحن الفعلية علينا (لكل طلب)</label>
+          <input class="input num" name="courier_cost_default" value="<%= s.courier_cost_default ? s.courier_cost_default / 100 : '' %>" placeholder="0 = مش محددة">
+          <span class="help">اللي بتدفعه للمندوب. بتتسجل على كل طلب جديد وتتعدل من صفحة الطلب. الربح في التقارير بيتحسب بعدها.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card__head">
+      <div class="card__title">المحافظات (<%= rows.length %>)</div>
+      <div class="card__sub">عدّل السعر والمدة واضغط حفظ</div>
+      <div class="card__actions"><button class="btn btn--sm">حفظ كل التعديلات</button></div>
+    </div>
+    <div class="card__body card__body--flush">
+      <div class="table-wrap">
+        <table class="table table--compact">
+          <thead><tr><th>المحافظة</th><th>سعر الشحن</th><th>أقل مدة (يوم)</th><th>أقصى مدة (يوم)</th><th>المناطق / المدن</th><th>مفعّلة</th></tr></thead>
+          <tbody>
+          <% rows.forEach(function(g){ %>
+            <tr>
+              <td class="t-title"><%= g.name_ar %>
+                <input type="hidden" name="gov_id" value="<%= g.id %>">
+              </td>
+              <td><input class="input input--sm num" name="cost_<%= g.id %>" value="<%= g.shipping_cost / 100 %>" style="max-width:110px"></td>
+              <td><input class="input input--sm num" name="dmin_<%= g.id %>" value="<%= g.delivery_days_min %>" style="max-width:80px"></td>
+              <td><input class="input input--sm num" name="dmax_<%= g.id %>" value="<%= g.delivery_days_max %>" style="max-width:80px"></td>
+              <td><input class="input input--sm" name="areas_<%= g.id %>" value="<%= (areas[g.id] || []).join('، ') %>" style="min-width:220px" placeholder="الخانكة، شبين القناطر"></td>
+              <td><input type="checkbox" name="active_<%= g.id %>" value="1" <%= g.is_active ? 'checked' : '' %> style="width:16px;height:16px;accent-color:var(--ink)"></td>
+            </tr>
+          <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</form>
+
+<form class="card" method="post" action="/admin/shipping/0/new">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="card__head"><div class="card__title">إضافة منطقة شحن</div></div>
+  <div class="card__body">
+    <div class="form-grid form-grid--3">
+      <div class="field"><label class="label">الاسم</label><input class="input" name="name_ar" required placeholder="مدينة نصر / الساحل"></div>
+      <div class="field"><label class="label">السعر</label><input class="input num" name="shipping_cost" placeholder="70"></div>
+      <div class="field"><label class="label">المدة (يوم)</label><input class="input num" name="delivery_days_min" value="2"></div>
+      <div class="field"><label class="label">أقصى مدة</label><input class="input num" name="delivery_days_max" value="4"></div>
+    </div>
+    <div class="form-actions"><button class="btn btn--ghost">إضافة</button></div>
+  </div>
+</form>
+<%- include('../partials/foot') %>

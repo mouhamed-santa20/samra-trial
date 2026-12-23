@@ -1,0 +1,20 @@
+<%
+  var pct = (p.compare_price && p.compare_price > p.price) ? Math.round((1 - p.price / p.compare_price) * 100) : 0;
+  var out = (p.avail || 0) <= 0;
+%>
+<a class="pcard" href="/p/<%= p.slug %>">
+  <div class="pcard__media">
+    <% if (p.img) { %><img src="<%= p.img %>" alt="<%= p.name_ar %>" loading="lazy"><% } %>
+    <% if (pct) { %><span class="pcard__flag pcard__flag--sale" dir="ltr">−<%= pct %>%</span><% } else if (p.is_new) { %><span class="pcard__flag">جديد</span><% } %>
+    <% if (out) { %><span class="pcard__out">خلص من المخزون</span><% } %>
+  </div>
+  <div class="pcard__body">
+    <div class="pcard__name"><%= p.name_ar %></div>
+    <div class="pcard__meta">
+      <span class="pcard__price num"><%= money(p.price) %></span>
+      <% if (pct) { %><span class="pcard__was num"><%= money(p.compare_price) %></span><% } %>
+      <% if (p.colors_count) { var n = p.colors_count; var word = n === 1 ? 'لون واحد' : (n === 2 ? 'لونان' : (n <= 10 ? n + ' ألوان' : n + ' لون')); %>
+        <span class="pcard__colors"><span class="muted" style="font-size:10.5px"><%= word %></span></span><% } %>
+    </div>
+  </div>
+</a>

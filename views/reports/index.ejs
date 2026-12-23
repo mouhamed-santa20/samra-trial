@@ -1,0 +1,155 @@
+<%- include('../partials/head') %>
+<div class="page-head">
+  <div>
+    <h1 class="page-title">التقارير والأرباح</h1>
+    <div class="page-sub num">من <%= fmtDay(from) %> إلى <%= fmtDay(to) %></div>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--ghost btn--sm" href="/admin/reports/export.csv?from=<%= from %>&to=<%= to %>">تصدير CSV</a>
+  </div>
+</div>
+
+<div class="card" style="margin-top:0">
+  <div class="card__body">
+    <form class="filters" method="get" action="/admin/reports">
+      <div class="field"><label class="label">الفترة</label>
+        <select class="select" name="range">
+          <option value="today" <%= preset === 'today' ? 'selected' : '' %>>النهاردة</option>
+          <option value="yesterday" <%= preset === 'yesterday' ? 'selected' : '' %>>أمس</option>
+          <option value="7d" <%= preset === '7d' ? 'selected' : '' %>>آخر ٧ أيام</option>
+          <option value="30d" <%= preset === '30d' ? 'selected' : '' %>>آخر ٣٠ يوم</option>
+          <option value="month" <%= preset === 'month' ? 'selected' : '' %>>الشهر الحالي</option>
+          <option value="last_month" <%= preset === 'last_month' ? 'selected' : '' %>>الشهر الماضي</option>
+          <option value="custom" <%= preset === 'custom' ? 'selected' : '' %>>فترة مخصصة</option>
+        </select>
+      </div>
+      <div class="field"><label class="label">من</label><input class="input" type="date" name="from" value="<%= from %>"></div>
+      <div class="field"><label class="label">إلى</label><input class="input" type="date" name="to" value="<%= to %>"></div>
+      <button class="btn btn--ghost">تحديث</button>
+    </form>
+  </div>
+</div>
+
+<div class="grid grid-4" style="margin-top:18px">
+  <div class="kpi kpi--ink">
+    <div class="kpi__label">إيراد الطلبات المسلّمة</div>
+    <div class="kpi__value num"><%= money(agg.revenue_delivered) %></div>
+    <div class="kpi__foot num"><%= agg.delivered_count %> طلب مسلّم</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi__label">الربح التقديري</div>
+    <div class="kpi__value num"><%= money(profit) %></div>
+    <div class="kpi__foot">هامش <span class="num"><%= marginPct.toFixed(1) %>%</span> من الإيراد</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi__label">إجمالي الطلبات</div>
+    <div class="kpi__value num"><%= agg.orders_count %></div>
+    <div class="kpi__foot num">متوسط الطلب <%= money(aov) %></div>
+  </div>
+  <div class="kpi">
+    <div class="kpi__label">طلبات مفتوحة الآن</div>
+    <div class="kpi__value num"><%= pending.n %></div>
+    <div class="kpi__foot num">بقيمة <%= money(pending.s) %></div>
+  </div>
+</div>
+
+<div class="grid grid-2" style="margin-top:18px">
+  <div class="card" style="margin-top:0">
+    <div class="card__head"><div class="card__title">الإيراد يوم بيوم (مسلّم)</div></div>
+    <div class="card__body">
+      <% if (!byDay.length) { %><div class="empty"><h3>مفيش بيانات في الفترة</h3></div><% } else { %>
+      <div class="chart">
+        <% byDay.forEach(function(d){ %>
+          <div class="bar" style="height:<%= Math.max(2, Math.round(d.rev / maxRev * 100)) %>%" title="<%= d.d %> · <%= money(d.rev) %>"><span><%= d.d.slice(8) %></span></div>
+        <% }); %>
+      </div>
+      <div class="chart-legend"><span>أعلى يوم: <span class="num"><%= money(maxRev) %></span></span></div>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:0">
+    <div class="card__head"><div class="card__title">حساب الربح</div></div>
+    <div class="card__body">
+      <dl class="kv">
+        <dt>إيراد المسلّم (شامل الشحن)</dt><dd class="num"><%= money(agg.revenue_delivered) %></dd>
+        <dt>− تكلفة البضاعة (COGS)</dt><dd class="num"><%= money(cogs) %></dd>
+        <dt>− تكلفة الشحن الفعلية</dt><dd class="num"><%= money(agg.shipping_actual) %></dd>
+        <dt>− شحن المرتجع وفشل التسليم (<%= lostCount %> طلب)</dt><dd class="num"><%= money(lostShipping) %></dd>
+        <dt style="font-weight:700;color:var(--ink)">= الربح التقديري</dt><dd class="num" style="font-weight:700"><%= money(profit) %></dd>
+        <dt>الشحن المحصّل من العملاء</dt><dd class="num muted"><%= money(agg.shipping_collected) %></dd>
+        <dt>إجمالي الخصومات</dt><dd class="num muted"><%= money(agg.discount_total) %></dd>
+        <dt>إيراد غير مسلّم (قيد التنفيذ)</dt><dd class="num muted"><%= money(agg.revenue_gross - agg.revenue_delivered) %></dd>
+      </dl>
+      <p class="help" style="margin-top:10px">الربح = الإيراد المسلّم − تكلفة البضاعة − تكلفة الشحن الفعلية − شحن المرتجع وفشل التسليم. مش شامل المصاريف التشغيلية (إيجار، رواتب، إعلانات).</p>
+      <% if (!agg.shipping_actual) { %><p class="help" style="margin-top:6px;color:var(--danger)">تكلفة الشحن الفعلية مسجّلة صفر لكل الطلبات — حدّدها من صفحة الشحن أو من صفحة كل طلب، وإلا الربح محسوب بزيادة.</p><% } %>
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-2" style="margin-top:18px">
+  <div class="card" style="margin-top:0">
+    <div class="card__head"><div class="card__title">توزيع الحالات</div></div>
+    <div class="card__body card__body--flush">
+      <table class="table table--compact">
+        <thead><tr><th>الحالة</th><th>عدد</th><th>القيمة</th><th>النسبة</th></tr></thead>
+        <tbody>
+        <% byStatus.forEach(function(s){ %>
+          <tr>
+            <td><span class="badge badge--<%= STATUS[s.status] ? STATUS[s.status].cls : 'muted' %>"><%= STATUS[s.status] ? STATUS[s.status].ar : s.status %></span></td>
+            <td class="num"><%= s.n %></td>
+            <td class="num"><%= money(s.total) %></td>
+            <td class="num t-sub"><%= agg.orders_count ? (s.n / agg.orders_count * 100).toFixed(0) : 0 %>%</td>
+          </tr>
+        <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:0">
+    <div class="card__head"><div class="card__title">الأكثر مبيعًا</div></div>
+    <div class="card__body card__body--flush">
+      <% if (!topProducts.length) { %><div class="empty"><h3>مفيش مبيعات</h3></div><% } else { %>
+      <table class="table table--compact">
+        <thead><tr><th>المنتج</th><th>قطع</th><th>إيراد</th><th>ربح</th></tr></thead>
+        <tbody>
+        <% topProducts.forEach(function(p){ %>
+          <tr>
+            <td class="t-title"><%= p.product_name %></td>
+            <td class="num"><%= p.qty %></td>
+            <td class="num"><%= money(p.revenue) %></td>
+            <td class="num"><%= money(p.profit) %></td>
+          </tr>
+        <% }); %>
+        </tbody>
+      </table>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card__head"><div class="card__title">ربحية آخر الطلبات</div><div class="card__sub">أحدث ٢٥ طلب في الفترة</div></div>
+  <div class="card__body card__body--flush">
+    <div class="table-wrap">
+      <table class="table table--compact">
+        <thead><tr><th>الطلب</th><th>التاريخ</th><th>الحالة</th><th>الإجمالي</th><th>تكلفة البضاعة</th><th>شحن فعلي</th><th>الربح</th></tr></thead>
+        <tbody>
+        <% orderProfit.forEach(function(o){ %>
+          <tr>
+            <td><a class="mono" href="/admin/orders/<%= o.id %>"><%= o.order_number %></a></td>
+            <td class="num t-sub"><%= fmtDate(o.created_at) %></td>
+            <td><span class="badge badge--<%= STATUS[o.status].cls %>"><%= STATUS[o.status].ar %></span></td>
+            <td class="num"><%= money(o.total) %></td>
+            <td class="num t-sub"><%= money(o.cogs) %></td>
+            <td class="num t-sub"><%= money(o.shipping_cost_actual) %></td>
+            <td class="num"><span class="badge <%= o.profit >= 0 ? 'badge--delivered' : 'badge--cancelled' %>"><%= money(o.profit) %></span></td>
+          </tr>
+        <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<%- include('../partials/foot') %>

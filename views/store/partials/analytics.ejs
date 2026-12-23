@@ -1,0 +1,36 @@
+<% if (s.ga4_id || s.meta_pixel_id || s.tiktok_pixel_id) { %>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){ dataLayer.push(arguments); }
+  <% if (s.ga4_id) { %>
+  gtag('js', new Date());
+  gtag('config', '<%= s.ga4_id %>');
+  <% } %>
+  <% if (s.meta_pixel_id) { %>
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '<%= s.meta_pixel_id %>');
+  fbq('track', 'PageView');
+  <% } %>
+  <% if (s.tiktok_pixel_id) { %>
+  !function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"];ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.load=function(e){var n="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{};ttq._i[e]=[];ttq._i[e]._u=n;ttq._t=ttq._t||{};ttq._t[e]=+new Date;ttq._o=ttq._o||{};ttq._o[e]={};var o=d.createElement("script");o.type="text/javascript";o.async=!0;o.src=n+"?sdkid="+e+"&lib="+t;var a=d.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)};ttq.load('<%= s.tiktok_pixel_id %>');ttq.page();}(window,document,'ttq');
+  <% } %>
+  window.SAMRA_TRACK = function(name, params){
+    try {
+      <% if (s.ga4_id) { %>if (window.gtag) gtag('event', name, params || {});<% } %>
+      <% if (s.meta_pixel_id) { %>
+      var map = { view_item:'ViewContent', add_to_cart:'AddToCart', begin_checkout:'InitiateCheckout', purchase:'Purchase' };
+      if (window.fbq && map[name]) fbq('track', map[name], params || {});
+      <% } %>
+      <% if (s.tiktok_pixel_id) { %>
+      var tmap = { view_item:'ViewContent', add_to_cart:'AddToCart', begin_checkout:'InitiateCheckout', purchase:'CompletePayment' };
+      if (window.ttq && tmap[name]) ttq.track(tmap[name], params || {});
+      <% } %>
+    } catch(e) {}
+  };
+  <% if (typeof trackEvent !== 'undefined' && trackEvent) { %>
+  window.SAMRA_TRACK(<%- JSON.stringify(trackEvent.name) %>, <%- JSON.stringify(trackEvent.params) %>);
+  <% } %>
+</script>
+<% } else { %>
+<script>window.SAMRA_TRACK = function(){};</script>
+<% } %>

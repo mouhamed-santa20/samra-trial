@@ -1,0 +1,41 @@
+<%- include('../partials/head') %>
+<div class="page-head">
+  <div>
+    <h1 class="page-title">صفحات الموقع</h1>
+    <div class="page-sub">نصوص الصفحات اللي العميل بيقراها — من نحن، الشحن، الاسترجاع، الخصوصية…</div>
+  </div>
+</div>
+<div class="grid grid-2-1">
+  <div class="card" style="margin-top:0">
+    <div class="card__body card__body--flush">
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>الصفحة</th><th>الرابط</th><th>الحالة</th><th>آخر تحديث</th><th></th></tr></thead>
+          <tbody>
+          <% rows.forEach(function(p){ %>
+            <tr>
+              <td class="t-title"><%= p.title_ar %></td>
+              <td class="mono t-sub" dir="ltr">/pages/<%= p.slug %></td>
+              <td><% if (p.is_published) { %><span class="badge badge--ok">منشورة</span><% } else { %><span class="badge badge--off">مخفية</span><% } %></td>
+              <td class="num t-sub"><%= fmtDate(p.updated_at) %></td>
+              <td class="t-right"><a class="btn btn--ghost btn--sm" href="/admin/pages/<%= p.id %>">تعديل</a></td>
+            </tr>
+          <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <form class="card" style="margin-top:0" method="post" action="/admin/pages">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="card__head"><div class="card__title">صفحة جديدة</div></div>
+    <div class="card__body">
+      <div class="stack">
+        <div class="field"><label class="label">اسم الصفحة</label><input class="input" name="title_ar" required placeholder="سياسة الضمان"></div>
+        <div class="field"><label class="label">الرابط (إنجليزي)</label><input class="input" name="slug" dir="ltr" required placeholder="warranty"></div>
+        <button class="btn btn--block">إضافة</button>
+      </div>
+    </div>
+  </form>
+</div>
+<%- include('../partials/foot') %>

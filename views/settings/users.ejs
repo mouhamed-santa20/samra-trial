@@ -1,0 +1,76 @@
+<%- include('../partials/head') %>
+<%
+  var roleAr = { owner:'مالك', admin:'مدير', orders:'موظف طلبات', content:'موظف محتوى' };
+  var roleDesc = { owner:'كل الصلاحيات', admin:'كل حاجة ما عدا إدارة المستخدمين', orders:'الطلبات والعملاء والتقارير', content:'المنتجات والتصنيفات فقط' };
+%>
+<div class="page-head">
+  <div>
+    <h1 class="page-title">المستخدمون والصلاحيات</h1>
+    <div class="page-sub">كل موظف بيشوف اللي يخصه بس</div>
+  </div>
+</div>
+
+<div class="grid grid-2-1">
+  <div class="card" style="margin-top:0">
+    <div class="card__head"><div class="card__title"><%= rows.length %> مستخدم</div></div>
+    <div class="card__body card__body--flush">
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>المستخدم</th><th>الصلاحية</th><th>آخر دخول</th><th>الحالة</th><th></th></tr></thead>
+          <tbody>
+          <% rows.forEach(function(u){ %>
+            <tr>
+              <td>
+                <form method="post" action="/admin/users/<%= u.id %>" class="row" style="gap:6px">
+                  <input type="hidden" name="_csrf" value="<%= csrf %>">
+                  <div>
+                    <input class="input input--sm" name="name" value="<%= u.name %>" style="max-width:150px">
+                    <div class="t-sub mono" dir="ltr"><%= u.email %></div>
+                  </div>
+                  <select class="select input--sm" name="role" style="max-width:130px">
+                    <% Object.keys(roleAr).forEach(function(r){ %><option value="<%= r %>" <%= u.role === r ? 'selected' : '' %>><%= roleAr[r] %></option><% }); %>
+                  </select>
+                  <input class="input input--sm" name="password" type="password" placeholder="كلمة مرور جديدة" style="max-width:150px">
+                  <label class="check"><input type="checkbox" name="is_active" value="1" <%= u.is_active ? 'checked' : '' %>> نشط</label>
+                  <button class="btn btn--ghost btn--sm">حفظ</button>
+                </form>
+              </td>
+              <td class="t-sub"><%= roleAr[u.role] %><div class="t-sub"><%= roleDesc[u.role] || '' %></div></td>
+              <td class="num t-sub"><%= u.last_login_at ? fmtDate(u.last_login_at) : '—' %></td>
+              <td><% if (u.is_active) { %><span class="badge badge--ok">نشط</span><% } else { %><span class="badge badge--off">موقوف</span><% } %></td>
+              <td class="t-right">
+                <% if (u.id !== user.id) { %>
+                <form method="post" action="/admin/users/<%= u.id %>/delete" data-confirm="حذف المستخدم؟" style="margin:0">
+                  <input type="hidden" name="_csrf" value="<%= csrf %>">
+                  <button class="btn btn--danger btn--sm">حذف</button>
+                </form>
+                <% } %>
+              </td>
+            </tr>
+          <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <form class="card" style="margin-top:0" method="post" action="/admin/users">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="card__head"><div class="card__title">مستخدم جديد</div></div>
+    <div class="card__body">
+      <div class="stack">
+        <div class="field"><label class="label">الاسم</label><input class="input" name="name" required></div>
+        <div class="field"><label class="label">البريد الإلكتروني</label><input class="input" name="email" type="email" dir="ltr" required></div>
+        <div class="field"><label class="label">الهاتف</label><input class="input" name="phone" dir="ltr"></div>
+        <div class="field"><label class="label">الصلاحية</label>
+          <select class="select" name="role">
+            <% Object.keys(roleAr).forEach(function(r){ %><option value="<%= r %>"><%= roleAr[r] %> — <%= roleDesc[r] %></option><% }); %>
+          </select>
+        </div>
+        <div class="field"><label class="label">كلمة المرور</label><input class="input" name="password" type="password" required minlength="8"><span class="help">٨ حروف على الأقل</span></div>
+        <button class="btn btn--block">إضافة المستخدم</button>
+      </div>
+    </div>
+  </form>
+</div>
+<%- include('../partials/foot') %>

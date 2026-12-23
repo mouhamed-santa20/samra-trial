@@ -1,0 +1,47 @@
+/**
+ * بيتشغّل قبل السيرفر على أي استضافة: بيجهّز قاعدة البيانات لو مش موجودة،
+ * بيطبّق أي migrations جديدة، وبيتأكد إن حساب الدخول التجريبي موجود.
+ * التشغيل: node scripts/boot.js
+ */
+const fs = require('fs');
+const path = require('path');
+
+const DB = process.env.SAMRA_DB || path.join(__dirname, '..', 'data', 'samra.db');
+const SEED = path.join(__dirname, '..', 'data', 'seed', 'samra-demo.db');
+const DEMO_EMAIL = process.env.SAMRA_DEMO_EMAIL || 'demo@samra.local';
+const DEMO_PASS = process.env.SAMRA_DEMO_PASSWORD || '';   // مفيش قيمة افتراضية: الباسورد بييجي من متغير بيئة على الاستضافة
+
+fs.mkdirSync(path.dirname(DB), { recursive: true });
+
+if (!fs.existsSync(DB)) {
+  if (fs.existsSync(SEED)) {
+    fs.copyFileSync(SEED, DB);
+    console.log('seeded demo database from', SEED);
+  } else {
+    console.log('no seed database found — starting empty');
+  }
+}
+
+const { db, migrate } = require('../src/db');
+migrate();
+
+const { hashPassword } = require('../src/lib/auth');
+const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(DEMO_EMAIL);
+if (!DEMO_PASS) {
+  console.log('SAMRA_DEMO_PASSWORD is not set — demo login left untouched');
+} else if (!existing) {
+  db.prepare('INSERT INTO users (name, email, password_hash, role, is_active) VALUES (?,?,?,?,1)')
+    .run('حساب تجربة', DEMO_EMAIL, hashPassword(DEMO_PASS), 'admin');
+  console.log('demo login created:', DEMO_EMAIL);
+} else {
+  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashPassword(DEMO_PASS), existing.id);
+  console.log('demo password refreshed from env');
+}
+
+console.log(JSON.stringify({
+  db: DB,
+  trial: process.env.SAMRA_TRIAL === '1',
+  products: db.prepare('SELECT COUNT(*) n FROM products WHERE deleted_at IS NULL').get().n,
+  orders: db.prepare('SELECT COUNT(*) n FROM orders').get().n,
+  users: db.prepare('SELECT COUNT(*) n FROM users').get().n,
+}));

@@ -1,0 +1,20 @@
+<%- include('../partials/head') %>
+<div class="page-head">
+  <div>
+    <h1 class="page-title">استيراد منتجات ومخزون</h1>
+    <div class="page-sub">الصق ملف CSV بنفس أعمدة التصدير — بيضيف الجديد ويحدّث الموجود بكود المنتج</div>
+  </div>
+  <div class="page-head__actions"><a class="btn btn--ghost btn--sm" href="/admin/products/export.csv">تنزيل قالب بالمنتجات الحالية</a></div>
+</div>
+<form class="card" method="post" action="/admin/products/import">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="card__body">
+    <div class="field">
+      <label class="label">بيانات CSV</label>
+      <textarea class="textarea" name="csv" rows="14" dir="ltr" style="font-family:ui-monospace,monospace;font-size:12px" placeholder="كود المنتج,الاسم,...,المقاس,المخزون&#10;SM-HD-001,هودي,...,M,10"></textarea>
+      <span class="help">لو كود المنتج موجود بيتحدّث، ولو مش موجود بيتضاف. عمود المخزون بيحدّث مخزون اللون/المقاس.</span>
+    </div>
+    <div class="form-actions"><button class="btn">استيراد</button></div>
+  </div>
+</form>
+<%- include('../partials/foot') %>

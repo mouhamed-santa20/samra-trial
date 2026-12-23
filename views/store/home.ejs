@@ -1,0 +1,88 @@
+<%- include('partials/head') %>
+
+<% if (hero) { %>
+<section class="hero">
+  <div class="hero__media">
+    <img src="<%= hero.img || '/img/demo/hero.webp' %>" alt="<%= hero.name_ar %>">
+  </div>
+  <div class="hero__caption">
+    <h1><%= s.tagline || 'هدوم. تدوم.' %></h1>
+    <p><%= s.store_name_ar || 'سمرة' %> — ملابس رجالي بخامة نضيفة وتفصيل محترم، بتتعمل عشان تلبسها كل يوم وتفضل معاك.</p>
+    <a class="btn" href="#new">تسوق الآن</a>
+  </div>
+</section>
+<% } %>
+
+<section class="section wrap" id="new">
+  <div class="section__head">
+    <h2>وصل حديثًا</h2>
+    <a href="/new">الكل</a>
+  </div>
+  <div class="grid-products">
+    <% newArrivals.forEach(function(p){ %><%- include('partials/card', { p }) %><% }); %>
+  </div>
+</section>
+
+<section class="section wrap">
+  <div class="section__head"><h2>التصنيفات</h2></div>
+  <div class="cats">
+    <% cats.forEach(function(c){ %>
+      <a class="cat" href="/c/<%= c.slug %>">
+        <% if (c.img) { %><img src="<%= c.img %>" alt="<%= c.name_ar %>" loading="lazy"><% } %>
+        <span><%= c.name_ar %> <span class="muted" style="font-size:10.5px">(<%= c.n %>)</span></span>
+      </a>
+    <% }); %>
+  </div>
+</section>
+
+<% if (bestSellers.length) { %>
+<section class="section wrap">
+  <div class="section__head"><h2>الأكثر مبيعًا</h2><a href="/best">الكل</a></div>
+  <div class="grid-products">
+    <% bestSellers.forEach(function(p){ %><%- include('partials/card', { p }) %><% }); %>
+  </div>
+</section>
+<% } %>
+
+<% if (offers.length) { %>
+<section class="section wrap">
+  <div class="section__head"><h2>العروض</h2><a href="/offers">الكل</a></div>
+  <div class="grid-products">
+    <% offers.forEach(function(p){ %><%- include('partials/card', { p }) %><% }); %>
+  </div>
+</section>
+<% } %>
+
+<section class="section wrap">
+  <div class="story-block">
+    <div class="story-block__media">
+      <img src="/img/demo/hero.webp" alt="سمرة">
+    </div>
+    <div>
+      <div class="label" style="margin-bottom:8px">عن سمرة · من 1995</div>
+      <div class="story">
+        <p>بعض الحكايات لا تنتهي برحيل أصحابها.. بل تبدأ من جديد على أيدي من يحملون إرثهم.</p>
+        <p>في عام 1995، وضع والدي رحمه الله أول حجر في حكاية «سمره».. لم يكن مجرد بداية تجارة، بل كان تأسيس اسم صنعه بجهده، وترك به أثرًا في قلوب من عرفوه.</p>
+        <p>واليوم، نحمل الراية ونكمل الطريق تحت اسم SAMRA.. وفاءً لمن بدأ، وإيمانًا بأن الأسماء العظيمة لا ترحل برحيل أصحابها.</p>
+      </div>
+      <a class="btn btn--ghost btn--sm" href="/pages/about" style="margin-top:6px">اقرأ الحكاية كاملة</a>
+    </div>
+  </div>
+</section>
+
+<% if (reviews.length) { %>
+<section class="section wrap">
+  <div class="section__head"><h2>آراء العملاء</h2></div>
+  <div class="reviews">
+    <% reviews.forEach(function(r){ %>
+      <div class="review">
+        <div class="stars"><%= '★'.repeat(r.rating) %><%= '☆'.repeat(5 - r.rating) %></div>
+        <p><%= r.body || '' %></p>
+        <div class="muted" style="font-size:11.5px;margin-top:8px"><%= r.author_name %> — <%= r.name_ar %></div>
+      </div>
+    <% }); %>
+  </div>
+</section>
+<% } %>
+
+<%- include('partials/foot') %>

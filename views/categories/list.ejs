@@ -1,0 +1,91 @@
+<%- include('../partials/head') %>
+<%
+  var editing = null;
+  if (q.edit) { editing = rows.find(function(r){ return String(r.id) === String(q.edit); }); }
+%>
+<div class="page-head">
+  <div>
+    <h1 class="page-title">التصنيفات</h1>
+    <div class="page-sub">إضافة وتعديل وحذف التصنيفات من غير مبرمج</div>
+  </div>
+</div>
+
+<div class="grid grid-2-1">
+  <div class="card" style="margin-top:0">
+    <div class="card__head"><div class="card__title"><%= rows.length %> تصنيف</div></div>
+    <div class="card__body card__body--flush">
+      <% if (!rows.length) { %>
+        <div class="empty"><h3>مفيش تصنيفات</h3><p>ضيف أول تصنيف من الفورم على الجنب.</p></div>
+      <% } else { %>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>التصنيف</th><th>الرابط</th><th>منتجات</th><th>الترتيب</th><th>الحالة</th><th></th></tr></thead>
+          <tbody>
+          <% rows.forEach(function(c){ %>
+            <tr>
+              <td><div class="t-title"><%= c.name_ar %></div><% if (c.name_en) { %><div class="t-sub" dir="ltr"><%= c.name_en %></div><% } %></td>
+              <td class="mono t-sub" dir="ltr"><%= c.slug %></td>
+              <td class="num"><%= c.products %></td>
+              <td class="num t-sub"><%= c.sort_order %></td>
+              <td><% if (c.is_active) { %><span class="badge badge--ok">ظاهر</span><% } else { %><span class="badge badge--off">مخفي</span><% } %></td>
+              <td class="t-right">
+                <div class="row-actions">
+                  <a class="btn btn--ghost btn--sm" href="/admin/categories?edit=<%= c.id %>">تعديل</a>
+                  <form method="post" action="/admin/categories/<%= c.id %>/delete" data-confirm="حذف التصنيف؟" style="margin:0">
+                    <input type="hidden" name="_csrf" value="<%= csrf %>">
+                    <button class="btn btn--danger btn--sm">حذف</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          <% }); %>
+          </tbody>
+        </table>
+      </div>
+      <% } %>
+    </div>
+  </div>
+
+  <form class="card" style="margin-top:0" method="post" action="<%= editing ? '/admin/categories/' + editing.id : '/admin/categories' %>">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="card__head"><div class="card__title"><%= editing ? 'تعديل: ' + editing.name_ar : 'تصنيف جديد' %></div></div>
+    <div class="card__body">
+      <div class="stack">
+        <div class="field">
+          <label class="label">الاسم <span class="req">*</span></label>
+          <input class="input" name="name_ar" required value="<%= editing ? editing.name_ar : '' %>" placeholder="هودي">
+        </div>
+        <div class="field">
+          <label class="label">الاسم بالإنجليزي</label>
+          <input class="input" name="name_en" dir="ltr" value="<%= editing && editing.name_en ? editing.name_en : '' %>" placeholder="Hoodies">
+        </div>
+        <div class="field">
+          <label class="label">الرابط (Slug)</label>
+          <input class="input" name="slug" dir="ltr" value="<%= editing ? editing.slug : '' %>" placeholder="hoodies">
+        </div>
+        <div class="field">
+          <label class="label">التصنيف الأب (اختياري)</label>
+          <select class="select" name="parent_id">
+            <option value="">بدون</option>
+            <% rows.forEach(function(c){ if (!editing || c.id !== editing.id) { %>
+              <option value="<%= c.id %>" <%= editing && editing.parent_id === c.id ? 'selected' : '' %>><%= c.name_ar %></option>
+            <% } }); %>
+          </select>
+        </div>
+        <div class="field">
+          <label class="label">وصف مختصر</label>
+          <textarea class="textarea" name="description" rows="2"><%= editing && editing.description ? editing.description : '' %></textarea>
+        </div>
+        <div class="field">
+          <label class="label">ترتيب الظهور</label>
+          <input class="input num" name="sort_order" value="<%= editing ? editing.sort_order : 0 %>">
+        </div>
+        <label class="check"><input type="checkbox" name="is_active" value="1" <%= !editing || editing.is_active ? 'checked' : '' %>> ظاهر في المتجر</label>
+        <label class="check"><input type="checkbox" name="show_in_menu" value="1" <%= !editing || editing.show_in_menu ? 'checked' : '' %>> يظهر في قائمة الموقع</label>
+        <button class="btn btn--block"><%= editing ? 'حفظ التعديلات' : 'إضافة التصنيف' %></button>
+        <% if (editing) { %><a class="btn btn--ghost btn--block" href="/admin/categories">إلغاء التعديل</a><% } %>
+      </div>
+    </div>
+  </form>
+</div>
+<%- include('../partials/foot') %>

@@ -1,0 +1,38 @@
+<%- include('partials/head') %>
+<div class="wrap">
+  <div class="listing-head">
+    <h1><%= title %></h1>
+    <p><%= rows.length %> قطعة</p>
+  </div>
+
+  <form method="get" action="<%= base.split('?')[0] %>" class="filters">
+    <% if (base.indexOf('q=') > -1) { %><input type="hidden" name="q" value="<%= decodeURIComponent(base.split('q=')[1]) %>"><% } %>
+    <select name="sort" onchange="this.form.submit()">
+      <option value="new" <%= sort === 'new' ? 'selected' : '' %>>الأحدث</option>
+      <option value="price_asc" <%= sort === 'price_asc' ? 'selected' : '' %>>السعر: من الأقل</option>
+      <option value="price_desc" <%= sort === 'price_desc' ? 'selected' : '' %>>السعر: من الأعلى</option>
+      <option value="best" <%= sort === 'best' ? 'selected' : '' %>>الأكثر مبيعًا</option>
+    </select>
+    <select name="size" onchange="this.form.submit()">
+      <option value="">كل المقاسات</option>
+      <% sizes.forEach(function(x){ %><option value="<%= x.name %>" <%= filters.size === x.name ? 'selected' : '' %>><%= x.name %></option><% }); %>
+    </select>
+    <select name="color" onchange="this.form.submit()">
+      <option value="">كل الألوان</option>
+      <% colors.forEach(function(x){ %><option value="<%= x.name_ar %>" <%= filters.color === x.name_ar ? 'selected' : '' %>><%= x.name_ar %></option><% }); %>
+    </select>
+    <select name="avail" onchange="this.form.submit()">
+      <option value="">الكل</option>
+      <option value="1" <%= filters.avail ? 'selected' : '' %>>المتاح فقط</option>
+    </select>
+  </form>
+
+  <% if (!rows.length) { %>
+    <div class="empty"><h2>مفيش قطع بالفلتر ده</h2><p>جرّب تشيل بعض الفلاتر.</p><a class="btn btn--ghost btn--sm" href="/new">كل المنتجات</a></div>
+  <% } else { %>
+    <div class="grid-products" style="padding-bottom:40px">
+      <% rows.forEach(function(p){ %><%- include('partials/card', { p }) %><% }); %>
+    </div>
+  <% } %>
+</div>
+<%- include('partials/foot') %>

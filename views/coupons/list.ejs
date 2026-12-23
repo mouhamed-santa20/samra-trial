@@ -1,0 +1,51 @@
+<%- include('../partials/head') %>
+<div class="page-head">
+  <div>
+    <h1 class="page-title">الكوبونات</h1>
+    <div class="page-sub"><%= rows.length %> كوبون · نسبة، مبلغ ثابت، أو شحن مجاني</div>
+  </div>
+  <div class="page-head__actions"><a class="btn btn--sm" href="/admin/coupons/new">+ كوبون جديد</a></div>
+</div>
+
+<div class="card">
+  <div class="card__body card__body--flush">
+    <% if (!rows.length) { %>
+      <div class="empty"><h3>مفيش كوبونات</h3><p>أنشئ كوبون وحدد شروطه (حد أدنى، منتجات، مدة).</p><a class="btn btn--sm" href="/admin/coupons/new">+ كوبون جديد</a></div>
+    <% } else { %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>الكود</th><th>الخصم</th><th>الشروط</th><th>الاستخدام</th><th>المدة</th><th>الحالة</th><th></th></tr></thead>
+        <tbody>
+        <% rows.forEach(function(c){ %>
+          <tr>
+            <td><a class="mono" href="/admin/coupons/<%= c.id %>"><%= c.code %></a><div class="t-sub"><%= c.description || '' %></div></td>
+            <td class="num">
+              <% if (c.type === 'percent') { %><%= c.value %>% <% } else if (c.type === 'fixed') { %><%= money(c.value) %><% } else { %>شحن مجاني<% } %>
+              <% if (c.max_discount) { %><div class="t-sub">بحد أقصى <%= money(c.max_discount) %></div><% } %>
+            </td>
+            <td class="t-sub">
+              <% if (c.min_order_total) { %>حد أدنى <%= money(c.min_order_total) %><br><% } %>
+              <%= c.applies_to === 'all' ? 'كل المنتجات' : (c.applies_to === 'categories' ? 'تصنيفات محددة' : 'منتجات محددة') %>
+              <%= c.first_order_only ? ' · أول طلب' : '' %>
+            </td>
+            <td class="num"><%= c.used_count %><%= c.usage_limit ? ' / ' + c.usage_limit : '' %><div class="t-sub">خصم <%= money(c.saved) %></div></td>
+            <td class="t-sub num"><%= c.starts_at ? fmtDay(c.starts_at) : '—' %> → <%= c.ends_at ? fmtDay(c.ends_at) : '—' %></td>
+            <td><% if (c.is_active) { %><span class="badge badge--ok">مفعّل</span><% } else { %><span class="badge badge--off">موقوف</span><% } %></td>
+            <td class="t-right">
+              <div class="row-actions">
+                <a class="btn btn--ghost btn--sm" href="/admin/coupons/<%= c.id %>">تعديل</a>
+                <form method="post" action="/admin/coupons/<%= c.id %>/delete" data-confirm="حذف الكوبون؟" style="margin:0">
+                  <input type="hidden" name="_csrf" value="<%= csrf %>">
+                  <button class="btn btn--danger btn--sm">حذف</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        <% }); %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/foot') %>

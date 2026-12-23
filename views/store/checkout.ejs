@@ -1,0 +1,144 @@
+<%- include('partials/head') %>
+<div class="wrap">
+  <div class="listing-head"><h1>إتمام الطلب</h1><p>خطوة واحدة وتوصلك</p></div>
+  <% if (typeof errors !== 'undefined' && errors.length) { %>
+    <div class="alert alert--err">
+      <% errors.forEach(function(e){ %><div>• <%= e %></div><% }); %>
+    </div>
+  <% } %>
+  <div class="cart-wrap">
+    <form method="post" action="/checkout<%= q.utm_source ? '?utm_source=' + encodeURIComponent(q.utm_source) : '' %>">
+      <div class="order-box">
+        <h2 style="font-size:16px;margin-bottom:14px">بيانات التوصيل</h2>
+        <div class="field">
+          <label>الاسم بالكامل *</label>
+          <input class="input" name="customer_name" required value="<%= typeof form !== 'undefined' && form.customer_name ? form.customer_name : '' %>">
+        </div>
+        <div class="field">
+          <label>رقم الهاتف *</label>
+          <input class="input" name="customer_phone" inputmode="tel" dir="ltr" required placeholder="01xxxxxxxxx" value="<%= typeof form !== 'undefined' && form.customer_phone ? form.customer_phone : '' %>">
+        </div>
+        <div class="field">
+          <label>رقم بديل / واتساب <span class="muted" style="font-weight:400">(اختياري)</span></label>
+          <input class="input" name="phone_alt" inputmode="tel" dir="ltr" placeholder="لو الرقم الأول مش متاح" value="<%= typeof form !== 'undefined' && form.phone_alt ? form.phone_alt : '' %>">
+        </div>
+        <div class="field">
+          <label>المحافظة *</label>
+          <select class="input" name="governorate_id" required id="govSelect">
+            <option value="">اختر المحافظة</option>
+            <% govs.forEach(function(g){ %>
+              <option value="<%= g.id %>" data-cost="<%= g.shipping_cost %>" <%= (typeof form !== 'undefined' && String(form.governorate_id) === String(g.id)) || cart.governorate_id === g.id ? 'selected' : '' %>><%= g.name_ar %></option>
+            <% }); %>
+          </select>
+        </div>
+        <div class="field">
+          <label>المنطقة / المدينة *</label>
+          <input class="input" name="city" id="cityInput" list="cityList" required placeholder="اختار من المناطق أو اكتبها" value="<%= typeof form !== 'undefined' && form.city ? form.city : '' %>">
+          <datalist id="cityList"></datalist>
+          <div class="muted" id="deliveryHint" style="font-size:11.5px;margin-top:6px"></div>
+        </div>
+        <div class="field">
+          <label>العنوان بالتفصيل *</label>
+          <textarea class="input" name="address" required placeholder="اسم الشارع، رقم العمارة، الدور، علامة مميزة"><%= typeof form !== 'undefined' && form.address ? form.address : '' %></textarea>
+        </div>
+        <div class="field">
+          <label>ملاحظات للتوصيل</label>
+          <input class="input" name="notes_customer" value="<%= typeof form !== 'undefined' && form.notes_customer ? form.notes_customer : '' %>">
+        </div>
+      </div>
+
+      <div class="order-box">
+        <h2 style="font-size:16px;margin-bottom:12px">طريقة الدفع</h2>
+        <div class="pay-options">
+          <label class="pay on">
+            <input type="radio" name="payment_method" value="cod" checked>
+            <span><strong>الدفع عند الاستلام</strong><small>تدفع للمندوب عند وصول الطلب.</small></span>
+          </label>
+          <label class="pay">
+            <input type="radio" name="payment_method" value="instapay">
+            <span><strong>إنستاباي</strong><small><%= s.instapay_handle ? 'رابط الدفع بيظهرلك في صفحة الطلب بعد التأكيد.' : 'هيظهرلك حساب التحويل بعد تأكيد الطلب.' %> — الطلب بيتشحن بعد تأكيد التحويل ورفع الإيصال.</small></span>
+          </label>
+          <label class="pay">
+            <input type="radio" name="payment_method" value="vodafone_cash">
+            <span><strong>فودافون كاش</strong><small><%= s.vodafone_cash_number ? 'تحويل على: ' : 'هيظهرلك رقم التحويل بعد تأكيد الطلب.' %><% if (s.vodafone_cash_number) { %><b class="num" dir="ltr"><%= s.vodafone_cash_number %></b><% } %> — الطلب بيتشحن بعد تأكيد التحويل.</small></span>
+          </label>
+        </div>
+        <p class="muted" style="font-size:11.5px;margin-top:10px"><%= s.payment_note || '' %></p>
+      </div>
+
+      <button class="btn btn--wide" type="submit">تأكيد الطلب</button>
+      <p class="muted center" style="font-size:11px;margin-top:10px">بالضغط على تأكيد الطلب، أنت موافق على <a href="/pages/terms" style="text-decoration:underline">الشروط</a> و<a href="/pages/privacy" style="text-decoration:underline">سياسة الخصوصية</a>.</p>
+    </form>
+
+    <aside class="summary">
+      <h2>ملخص الطلب</h2>
+      <% sum.lines.forEach(function(l){ %>
+        <div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)">
+          <div style="width:46px;height:58px;flex:0 0 auto;background:var(--paper-2);border:1px solid var(--line)">
+            <% if (l.img) { %><img src="<%= l.img %>" alt="" style="width:100%;height:100%;object-fit:contain"><% } %>
+          </div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:12.5px;font-family:var(--display)"><%= l.name_ar %></div>
+            <div class="muted" style="font-size:11px"><%= [l.color, l.size].filter(Boolean).join(' · ') %> × <%= l.qty %></div>
+          </div>
+          <div class="num" style="font-size:12.5px"><%= money(l.line_total) %></div>
+        </div>
+      <% }); %>
+      <dl style="margin-top:12px">
+        <dt>إجمالي المنتجات</dt><dd class="num"><%= money(sum.subtotal) %></dd>
+        <% if (sum.discount) { %><dt>الخصم</dt><dd class="num">− <%= money(sum.discount) %></dd><% } %>
+        <dt>الشحن</dt><dd class="num" id="shipCell"><%= cart.governorate_id ? (sum.freeShipping ? 'مجاني' : money(ship.cost)) : '—' %></dd>
+        <% if (sum.coupon) { %><dt>الكوبون</dt><dd class="num"><%= sum.coupon.code %></dd><% } %>
+        <div class="grand" style="display:flex;justify-content:space-between;grid-column:1/-1">
+          <span>الإجمالي</span>
+          <span class="num" id="grandCell"><%= money(sum.subtotal - sum.discount + (sum.freeShipping ? 0 : ship.cost)) %></span>
+        </div>
+      </dl>
+      <form method="post" action="/cart/coupon" class="coupon-row" style="margin-top:10px">
+        <input type="hidden" name="back" value="/checkout">
+        <input class="input" name="coupon_code" placeholder="كود الخصم" value="<%= cart.coupon_code || '' %>">
+        <button class="btn btn--ghost btn--sm">تطبيق</button>
+      </form>
+      <% if (sum.couponMessage) { %><div class="alert alert--err" style="margin-top:8px;font-size:11.5px"><%= sum.couponMessage %></div><% } %>
+      <p class="muted" style="font-size:11px;margin-top:10px"><%= s.shipping_note || '' %></p>
+      <p class="muted" style="font-size:11px;margin-top:4px">التحويل على إنستاباي أو فودافون كاش بيتراجع بعد رفع صورة الإيصال في صفحة الطلب.</p>
+    </aside>
+  </div>
+</div>
+<script>
+(function(){
+  var areas = <%- JSON.stringify(typeof areas !== 'undefined' ? areas : {}) %>;
+  var days = <%- JSON.stringify((govs || []).reduce(function(o,g){ o[g.id] = [g.delivery_days_min, g.delivery_days_max]; return o; }, {})) %>;
+  var base = <%= sum.subtotal - sum.discount %>;
+  var free = <%= sum.freeShipping ? 'true' : 'false' %>;
+  var sel = document.getElementById('govSelect');
+  function fmt(n){ return (n/100).toLocaleString('en-EG') + ' ج.م'; }
+  function fillAreas(){
+    var list = document.getElementById('cityList');
+    var hint = document.getElementById('deliveryHint');
+    list.innerHTML = '';
+    if (!sel || !sel.value) { hint.textContent = ''; return; }
+    (areas[sel.value] || []).forEach(function(n){
+      var o = document.createElement('option'); o.value = n; list.appendChild(o);
+    });
+    var d = days[sel.value];
+    hint.textContent = d && d[1] ? ('التوصيل في حدود ' + d[0] + '–' + d[1] + ' أيام عمل') : '';
+  }
+  if (sel) sel.onchange = function(){
+    var opt = sel.options[sel.selectedIndex];
+    var cost = opt ? parseInt(opt.getAttribute('data-cost') || '0', 10) : 0;
+    fillAreas();
+    if (!sel.value) { document.getElementById('shipCell').textContent = '—'; document.getElementById('grandCell').textContent = fmt(base); return; }
+    document.getElementById('shipCell').textContent = free ? 'مجاني' : fmt(cost);
+    document.getElementById('grandCell').textContent = fmt(base + (free ? 0 : cost));
+  };
+  fillAreas();
+  document.querySelectorAll('.pay').forEach(function(p){
+    p.addEventListener('click', function(){
+      document.querySelectorAll('.pay').forEach(function(x){ x.classList.remove('on'); });
+      p.classList.add('on');
+    });
+  });
+})();
+</script>
+<%- include('partials/foot') %>

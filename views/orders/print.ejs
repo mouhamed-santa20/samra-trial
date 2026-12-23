@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>فاتورة <%= order.order_number %></title>
+<link rel="stylesheet" href="/css/admin.css">
+<style>
+  @page { size: A4; margin: 14mm; }
+  body { background: #fff; }
+  .inv { max-width: 190mm; margin: 0 auto; }
+  .inv__head { display: flex; align-items: center; gap: 16px; border-bottom: 2px solid #14110e; padding-bottom: 12px; }
+  .inv__head img { height: 46px; }
+  .inv__meta { margin-inline-start: auto; text-align: left; font-size: 12px; }
+  .inv h1 { font-size: 20px; margin: 14px 0 4px; }
+  .inv table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 12.5px; }
+  .inv th { text-align: right; border-bottom: 1px solid #ccc; padding: 7px 6px; font-size: 11px; color: #666; }
+  .inv td { border-bottom: 1px solid #eee; padding: 8px 6px; }
+  .inv__totals { margin-top: 14px; width: 60mm; margin-inline-start: auto; font-size: 12.5px; }
+  .inv__totals div { display: flex; justify-content: space-between; padding: 4px 0; }
+  .inv__totals .grand { border-top: 1.5px solid #14110e; margin-top: 6px; padding-top: 8px; font-weight: 700; font-size: 14px; }
+  .inv__foot { margin-top: 26px; font-size: 11px; color: #666; border-top: 1px solid #ddd; padding-top: 10px; display: flex; justify-content: space-between; }
+  .no-print { text-align: center; margin: 14px 0; }
+  @media print { .no-print { display: none; } }
+</style>
+</head>
+<body>
+<div class="no-print"><button class="btn btn--sm" onclick="window.print()">طباعة</button></div>
+<div class="inv">
+  <div class="inv__head">
+    <img src="/img/mark-full.png" alt="SAMRA">
+    <div class="inv__meta">
+      <div><strong>فاتورة / إذن تجهيز</strong></div>
+      <div class="num"><%= order.order_number %></div>
+      <div class="num"><%= fmtDate(order.created_at) %></div>
+    </div>
+  </div>
+
+  <h1>بيانات العميل</h1>
+  <div style="font-size:12.5px;line-height:1.9">
+    <div><%= order.customer_name %> · <span dir="ltr"><%= order.customer_phone %></span></div>
+    <div><%= order.governorate_name || '' %> — <%= order.city || '' %></div>
+    <div><%= order.address || '' %></div>
+    <% if (order.notes_customer) { %><div>ملاحظات: <%= order.notes_customer %></div><% } %>
+  </div>
+
+  <table>
+    <thead><tr><th>المنتج</th><th>اللون / المقاس</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead>
+    <tbody>
+    <% items.forEach(function(i){ %>
+      <tr>
+        <td><%= i.product_name %><div style="font-size:10.5px;color:#888"><%= i.sku || '' %></div></td>
+        <td><%= i.variant_label || '—' %></td>
+        <td class="num"><%= i.qty %></td>
+        <td class="num"><%= money(i.unit_price) %></td>
+        <td class="num"><%= money(i.line_total) %></td>
+      </tr>
+    <% }); %>
+    </tbody>
+  </table>
+
+  <div class="inv__totals">
+    <div><span>إجمالي المنتجات</span><span class="num"><%= money(order.subtotal) %></span></div>
+    <% if (order.discount_total) { %><div><span>الخصم</span><span class="num">− <%= money(order.discount_total) %></span></div><% } %>
+    <div><span>الشحن</span><span class="num"><%= money(order.shipping_total) %></span></div>
+    <div class="grand"><span>الإجمالي</span><span class="num"><%= money(order.total) %></span></div>
+  </div>
+
+  <div class="inv__foot">
+    <div>SAMRA · WEAR EXCELLENCE · هدوم. تدوم.</div>
+    <div class="num" dir="ltr">+20 101 537 3674</div>
+  </div>
+</div>
+</body>
+</html>

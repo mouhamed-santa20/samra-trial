@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: samra-trial
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: SAMRA_TRIAL
+        value: "1"
+      - key: SAMRA_DB
+        value: /tmp/samra/samra.db
+      - key: NODE_ENV
+        value: production

@@ -1,0 +1,75 @@
+<%- include('partials/head') %>
+<div class="wrap">
+  <% if (q.ok) { %><div class="alert alert--ok" style="margin-top:16px"><%= q.ok %></div><% } %>
+  <% if (q.err) { %><div class="alert alert--err" style="margin-top:16px"><%= q.err %></div><% } %>
+  <div class="listing-head"><h1>السلة</h1><p><%= sum.count %> قطعة</p></div>
+
+  <% if (!items.length) { %>
+    <div class="empty"><h2>السلة فاضية</h2><p>اختار قطعة وابدأ التسوق.</p><a class="btn" href="/new">تسوق الآن</a></div>
+  <% } else { %>
+  <div class="cart-wrap">
+    <div>
+      <div class="cart-lines">
+        <% sum.lines.forEach(function(l){ %>
+          <div class="cart-line">
+            <div class="cart-line__media">
+              <% if (l.img) { %><img src="<%= l.img %>" alt="<%= l.name_ar %>"><% } %>
+            </div>
+            <div>
+              <a class="cart-line__name" href="/p/<%= l.slug %>"><%= l.name_ar %></a>
+              <div class="cart-line__opt"><%= [l.color, l.size].filter(Boolean).join(' · ') %></div>
+              <div class="cart-line__price num"><%= money(l.unit_price) %></div>
+              <% if (l.available <= 0) { %><div style="color:var(--danger);font-size:11.5px">نفد من المخزون — احذفه للمتابعة</div>
+              <% } else if (l.qty > l.available) { %><div style="color:var(--danger);font-size:11.5px">المتاح <%= l.available %> فقط</div><% } %>
+            </div>
+            <div class="cart-line__side">
+              <form method="post" action="/cart/qty" style="display:flex;align-items:center;gap:4px;margin:0">
+                <input type="hidden" name="item_id" value="<%= l.item_id %>">
+                <input class="input" name="qty" type="number" min="0" max="<%= Math.max(1, l.available) %>" value="<%= l.qty %>" style="width:60px;padding:6px 8px;text-align:center">
+                <button class="btn btn--ghost btn--sm">تحديث</button>
+              </form>
+              <div class="num" style="font-family:var(--display)"><%= money(l.line_total) %></div>
+              <form method="post" action="/cart/remove" style="margin:0">
+                <button class="link-btn">حذف</button>
+              </form>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+
+      <form method="post" action="/cart/governorate" style="margin-top:18px;max-width:360px">
+        <input type="hidden" name="back" value="/cart">
+        <div class="field">
+          <label>المحافظة (لحساب الشحن)</label>
+          <select class="input" name="governorate_id" onchange="this.form.submit()">
+            <option value="">اختر المحافظة</option>
+            <% govs.forEach(function(g){ %><option value="<%= g.id %>" <%= cart.governorate_id === g.id ? 'selected' : '' %>><%= g.name_ar %> — <%= money(g.shipping_cost) %></option><% }); %>
+          </select>
+        </div>
+      </form>
+    </div>
+
+    <aside class="summary">
+      <h2>ملخص الطلب</h2>
+      <dl>
+        <dt>إجمالي المنتجات</dt><dd class="num"><%= money(sum.subtotal) %></dd>
+        <% if (sum.discount) { %><dt>الخصم <%= sum.coupon ? '(' + sum.coupon.code + ')' : '' %></dt><dd class="num">− <%= money(sum.discount) %></dd><% } %>
+        <dt>الشحن</dt><dd class="num"><%= cart.governorate_id ? (sum.freeShipping ? 'مجاني' : money(ship.cost)) : 'يتحدد بالمحافظة' %></dd>
+        <div class="grand" style="display:flex;justify-content:space-between;grid-column:1/-1">
+          <span>الإجمالي</span>
+          <span class="num"><%= money(sum.subtotal - sum.discount + (sum.freeShipping ? 0 : ship.cost)) %></span>
+        </div>
+      </dl>
+      <% if (sum.couponMessage) { %><div class="alert alert--err" style="margin-top:12px"><%= sum.couponMessage %></div><% } %>
+      <form method="post" action="/cart/coupon" class="coupon-row">
+        <input class="input" name="coupon_code" placeholder="كود الخصم" value="<%= cart.coupon_code || '' %>">
+        <button class="btn btn--ghost btn--sm">تطبيق</button>
+      </form>
+      <a class="btn btn--wide" href="/checkout" style="margin-top:6px">إتمام الطلب</a>
+      <a class="btn btn--ghost btn--wide" href="/new" style="margin-top:8px">متابعة التسوق</a>
+      <p class="muted" style="font-size:11px;margin-top:12px">الدفع عند الاستلام · إنستاباي · فودافون كاش</p>
+    </aside>
+  </div>
+  <% } %>
+</div>
+<%- include('partials/foot') %>

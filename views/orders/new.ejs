@@ -1,0 +1,80 @@
+<%- include('../partials/head') %>
+<div class="page-head">
+  <div>
+    <h1 class="page-title">طلب جديد</h1>
+    <div class="page-sub">لطلبات التليفون والواتساب — بيتسجل بنفس رقم الطلب والمخزون</div>
+  </div>
+  <div class="page-head__actions"><a class="btn btn--ghost btn--sm" href="/admin/orders">كل الطلبات</a></div>
+</div>
+
+<form method="post" action="/admin/orders/new">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="grid grid-2-1">
+    <div>
+      <div class="card" style="margin-top:0">
+        <div class="card__head"><div class="card__title">المنتجات</div><div class="card__sub">سيب أي سطر فاضي لو مش محتاجه</div></div>
+        <div class="card__body">
+          <% for (let i = 0; i < 5; i++) { %>
+            <div class="row" style="gap:8px;margin-bottom:8px;align-items:flex-end">
+              <div class="field" style="flex:1;margin:0">
+                <label class="label">الصنف <%= i + 1 %></label>
+                <select class="select" name="variant_id">
+                  <option value="">— اختر —</option>
+                  <% variants.forEach(function(v){ %>
+                    <option value="<%= v.id %>" <%= v.avail <= 0 ? 'disabled' : '' %>><%= v.name_ar %> · <%= [v.color, v.size].filter(Boolean).join(' / ') %> — <%= money(v.unit_price) %> · متاح <%= v.avail %></option>
+                  <% }); %>
+                </select>
+              </div>
+              <div class="field" style="width:90px;margin:0">
+                <label class="label">الكمية</label>
+                <input class="input num" name="qty" type="number" min="0" value="<%= i === 0 ? 1 : '' %>">
+              </div>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__head"><div class="card__title">بيانات العميل</div></div>
+        <div class="card__body">
+          <div class="form-grid">
+            <div class="field"><label class="label">الاسم <span class="req">*</span></label><input class="input" name="customer_name" required></div>
+            <div class="field"><label class="label">الهاتف <span class="req">*</span></label><input class="input" name="customer_phone" dir="ltr" required placeholder="01xxxxxxxxx"></div>
+            <div class="field"><label class="label">المحافظة <span class="req">*</span></label>
+              <select class="select" name="governorate_id" required>
+                <option value="">اختر</option>
+                <% govs.forEach(function(g){ %><option value="<%= g.id %>"><%= g.name_ar %> — <%= money(g.shipping_cost) %></option><% }); %>
+              </select>
+            </div>
+            <div class="field"><label class="label">المدينة / المنطقة</label><input class="input" name="city"></div>
+            <div class="field field--full"><label class="label">العنوان</label><input class="input" name="address"></div>
+            <div class="field field--full"><label class="label">ملاحظات</label><input class="input" name="notes_customer"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" style="margin-top:0">
+        <div class="card__head"><div class="card__title">الدفع والشحن</div></div>
+        <div class="card__body">
+          <div class="stack">
+            <div class="field"><label class="label">طريقة الدفع</label>
+              <select class="select" name="payment_method">
+                <option value="cod">الدفع عند الاستلام</option>
+                <option value="instapay">إنستاباي</option>
+                <option value="vodafone_cash">فودافون كاش</option>
+              </select>
+            </div>
+            <div class="field"><label class="label">خصم</label><input class="input num" name="discount" placeholder="0"></div>
+            <div class="field"><label class="label">الشحن المحصّل</label><input class="input num" name="shipping_total" placeholder="سيبها فاضية = سعر المحافظة"></div>
+            <label class="check"><input type="checkbox" name="mark_confirmed" value="1"> تأكيد الطلب فورًا</label>
+            <button class="btn btn--block">إنشاء الطلب</button>
+            <p class="help">المخزون بيتحجز تلقائيًا، والطلب بيظهر في التقارير زي طلبات الموقع.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+<%- include('../partials/foot') %>

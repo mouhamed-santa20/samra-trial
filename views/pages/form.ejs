@@ -1,0 +1,30 @@
+<%- include('../partials/head') %>
+<div class="page-head">
+  <div>
+    <h1 class="page-title"><%= page.title_ar %></h1>
+    <div class="page-sub mono" dir="ltr">/pages/<%= page.slug %></div>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--ghost btn--sm" href="/admin/pages">رجوع</a>
+    <a class="btn btn--ghost btn--sm" href="/pages/<%= page.slug %>" target="_blank" rel="noopener">معاينة</a>
+  </div>
+</div>
+<form class="card" method="post" action="/admin/pages/<%= page.id %>">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="card__body">
+    <div class="form-grid">
+      <div class="field"><label class="label">عنوان الصفحة</label><input class="input" name="title_ar" value="<%= page.title_ar %>" required></div>
+      <div class="field"><label class="label">الحالة</label>
+        <label class="check" style="margin-top:8px"><input type="checkbox" name="is_published" value="1" <%= page.is_published ? 'checked' : '' %>> منشورة على الموقع</label>
+      </div>
+      <div class="field field--full">
+        <label class="label">نص الصفحة (HTML بسيط: &lt;p&gt; &lt;h3&gt; &lt;ul&gt; &lt;table&gt;)</label>
+        <textarea class="textarea" name="body_html" rows="18" style="font-family:ui-monospace,monospace;font-size:12.5px" dir="rtl"><%= page.body_html %></textarea>
+      </div>
+      <div class="field"><label class="label">عنوان SEO</label><input class="input" name="seo_title" value="<%= page.seo_title || '' %>"></div>
+      <div class="field"><label class="label">وصف SEO</label><input class="input" name="seo_description" value="<%= page.seo_description || '' %>"></div>
+    </div>
+    <div class="form-actions"><button class="btn">حفظ الصفحة</button></div>
+  </div>
+</form>
+<%- include('../partials/foot') %>

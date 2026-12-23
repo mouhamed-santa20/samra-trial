@@ -1,0 +1,51 @@
+<%- include('../partials/head') %>
+<div class="page-head">
+  <div>
+    <h1 class="page-title">إعدادات المتجر</h1>
+    <div class="page-sub">بيانات العلامة وروابط التواصل والتحليلات — كلها بتظهر في الموقع تلقائيًا</div>
+  </div>
+</div>
+
+<form class="card" method="post" action="/admin/settings">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="card__head"><div class="card__title">بيانات العلامة</div></div>
+  <div class="card__body">
+    <div class="form-grid">
+      <div class="field"><label class="label">اسم المتجر (عربي)</label><input class="input" name="store_name_ar" value="<%= s.store_name_ar || '' %>" placeholder="سمرة"></div>
+      <div class="field"><label class="label">اسم المتجر (إنجليزي)</label><input class="input" name="store_name_en" dir="ltr" value="<%= s.store_name_en || '' %>" placeholder="SAMRA"></div>
+      <div class="field"><label class="label">الشعار النصي</label><input class="input" name="tagline" value="<%= s.tagline || '' %>" placeholder="هدوم. تدوم."></div>
+      <div class="field"><label class="label">رقم الهاتف</label><input class="input" name="phone" dir="ltr" value="<%= s.phone || '' %>"></div>
+      <div class="field"><label class="label">رقم واتساب (بصيغة دولية بدون +)</label><input class="input" name="whatsapp" dir="ltr" value="<%= s.whatsapp || '' %>" placeholder="201000000000"></div>
+      <div class="field"><label class="label">البريد الإلكتروني</label><input class="input" name="email" dir="ltr" value="<%= s.email || '' %>"></div>
+      <div class="field field--full"><label class="label">العنوان</label><input class="input" name="address" value="<%= s.address || '' %>"></div>
+    </div>
+  </div>
+
+  <div class="card__head" style="border-top:1px solid var(--line)"><div class="card__title">روابط التواصل</div></div>
+  <div class="card__body">
+    <div class="form-grid">
+      <div class="field"><label class="label">فيسبوك</label><input class="input" name="facebook" dir="ltr" value="<%= s.facebook || '' %>"></div>
+      <div class="field"><label class="label">إنستجرام</label><input class="input" name="instagram" dir="ltr" value="<%= s.instagram || '' %>"></div>
+      <div class="field"><label class="label">تيك توك</label><input class="input" name="tiktok" dir="ltr" value="<%= s.tiktok || '' %>"></div>
+      <div class="field"><label class="label">تليجرام</label><input class="input" name="telegram" dir="ltr" value="<%= s.telegram || '' %>"></div>
+      <div class="field field--full"><label class="label">قناة واتساب</label><input class="input" name="whatsapp_channel" dir="ltr" value="<%= s.whatsapp_channel || '' %>"></div>
+    </div>
+  </div>
+
+  <div class="card__head" style="border-top:1px solid var(--line)"><div class="card__title">السياسات والتحليلات</div></div>
+  <div class="card__body">
+    <div class="form-grid">
+      <div class="field"><label class="label">شحن مجاني فوق</label><input class="input num" name="free_shipping_threshold" value="<%= s.free_shipping_threshold ? s.free_shipping_threshold / 100 : '' %>" placeholder="0 = موقوف"></div>
+      <div class="field"><label class="label">Google Analytics 4 (G-XXXX)</label><input class="input" name="ga4_id" dir="ltr" value="<%= s.ga4_id || '' %>"></div>
+      <div class="field"><label class="label">Meta Pixel ID</label><input class="input" name="meta_pixel_id" dir="ltr" value="<%= s.meta_pixel_id || '' %>"></div>
+      <div class="field"><label class="label">Meta Conversions API Token</label><input class="input" name="meta_capi_token" dir="ltr" value="<%= s.meta_capi_token ? '••••••••' : '' %>" placeholder="من Business Manager"><span class="help">اختياري. من غيره البيكسل شغال على المتصفح بس.</span></div>
+      <div class="field"><label class="label">TikTok Pixel ID</label><input class="input" name="tiktok_pixel_id" dir="ltr" value="<%= s.tiktok_pixel_id || '' %>"></div>
+      <div class="field"><label class="label">كود تحقق Search Console</label><input class="input" name="gsc_verification" dir="ltr" value="<%= s.gsc_verification || '' %>" placeholder="google-site-verification content"></div>
+      <div class="field"><label class="label">ملاحظة الشحن</label><input class="input" name="shipping_note" value="<%= s.shipping_note || '' %>"></div>
+      <div class="field"><label class="label">سياسة الاستبدال والاسترجاع</label><input class="input" name="return_policy_note" value="<%= s.return_policy_note || '' %>"></div>
+      <div class="field field--full"><label class="label">سياسة المخزون (نص يظهر في التقارير والتوثيق)</label><input class="input" name="stock_policy_note" value="<%= s.stock_policy_note || '' %>" placeholder="الحجز عند الطلب، الخصم النهائي عند التسليم، الإرجاع عند الإلغاء"></div>
+    </div>
+    <div class="form-actions"><button class="btn">حفظ الإعدادات</button></div>
+  </div>
+</form>
+<%- include('../partials/foot') %>

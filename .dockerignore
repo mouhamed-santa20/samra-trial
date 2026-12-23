@@ -1,0 +1,8 @@
+node_modules
+data/backups
+data/test-e2e.db
+data/trial.db
+data/samra.db-wal
+data/samra.db-shm
+downloads
+*.log

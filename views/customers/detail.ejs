@@ -1,0 +1,69 @@
+<%- include('../partials/head') %>
+<div class="page-head">
+  <div>
+    <h1 class="page-title"><%= customer.name %></h1>
+    <div class="page-sub num" dir="ltr"><%= customer.phone %><%= customer.email ? ' · ' + customer.email : '' %></div>
+  </div>
+  <div class="page-head__actions"><a class="btn btn--ghost btn--sm" href="/admin/customers">كل العملاء</a></div>
+</div>
+
+<div class="grid grid-4">
+  <div class="kpi"><div class="kpi__label">إجمالي المشتريات</div><div class="kpi__value num"><%= money(agg.spent) %></div><div class="kpi__foot">من كل الطلبات غير الملغية</div></div>
+  <div class="kpi"><div class="kpi__label">الطلبات</div><div class="kpi__value num"><%= orders.length %></div><div class="kpi__foot"><%= agg.delivered || 0 %> مسلّم</div></div>
+  <div class="kpi"><div class="kpi__label">ملغي / مرتجع</div><div class="kpi__value num"><%= (agg.cancelled || 0) %> / <%= (agg.returned || 0) %></div><div class="kpi__foot">مؤشرات تحتاج متابعة</div></div>
+  <div class="kpi"><div class="kpi__label">آخر طلب</div><div class="kpi__value" style="font-size:16px"><%= customer.last_order_at ? fmtDate(customer.last_order_at) : '—' %></div><div class="kpi__foot">أول طلب: <%= customer.first_order_at ? fmtDate(customer.first_order_at) : '—' %></div></div>
+</div>
+
+<div class="grid grid-2-1" style="margin-top:18px">
+  <div class="card" style="margin-top:0">
+    <div class="card__head"><div class="card__title">سجل الطلبات</div></div>
+    <div class="card__body card__body--flush">
+      <% if (!orders.length) { %><div class="empty"><h3>مفيش طلبات</h3></div><% } else { %>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>الطلب</th><th>الحالة</th><th>الإجمالي</th><th>التاريخ</th></tr></thead>
+          <tbody>
+          <% orders.forEach(function(o){ %>
+            <tr>
+              <td><a class="mono" href="/admin/orders/<%= o.id %>"><%= o.order_number %></a></td>
+              <td><span class="badge badge--<%= STATUS[o.status].cls %>"><%= STATUS[o.status].ar %></span></td>
+              <td class="num"><%= money(o.total) %></td>
+              <td class="num t-sub"><%= fmtDate(o.created_at) %></td>
+            </tr>
+          <% }); %>
+          </tbody>
+        </table>
+      </div>
+      <% } %>
+    </div>
+  </div>
+
+  <form class="card" style="margin-top:0" method="post" action="/admin/customers/<%= customer.id %>">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <div class="card__head"><div class="card__title">بيانات العميل</div></div>
+    <div class="card__body">
+      <div class="stack">
+        <div class="field"><label class="label">الاسم</label><input class="input" name="name" value="<%= customer.name %>"></div>
+        <div class="field"><label class="label">البريد</label><input class="input" name="email" dir="ltr" value="<%= customer.email || '' %>"></div>
+        <div class="field"><label class="label">المحافظة</label><input class="input" name="governorate_id" value="<%= customer.governorate_id || '' %>" placeholder="<%= customer.gov || 'اختياري' %>" style="display:none">
+          <input class="input" value="<%= customer.gov || '—' %>" disabled>
+          <span class="help">بيتحدث من الطلبات</span>
+        </div>
+        <div class="field"><label class="label">المدينة</label><input class="input" name="city" value="<%= customer.city || '' %>"></div>
+        <div class="field"><label class="label">العنوان</label><input class="input" name="address" value="<%= customer.address || '' %>"></div>
+        <div class="field"><label class="label">تصنيف العميل</label>
+          <select class="select" name="tag">
+            <option value="new" <%= customer.tag === 'new' ? 'selected' : '' %>>عميل جديد</option>
+            <option value="repeat" <%= customer.tag === 'repeat' ? 'selected' : '' %>>عميل متكرر</option>
+            <option value="vip" <%= customer.tag === 'vip' ? 'selected' : '' %>>عميل عالي القيمة</option>
+            <option value="follow_up" <%= customer.tag === 'follow_up' ? 'selected' : '' %>>يحتاج متابعة</option>
+          </select>
+        </div>
+        <div class="field"><label class="label">ملاحظات</label><textarea class="textarea" name="notes" rows="3"><%= customer.notes || '' %></textarea></div>
+        <label class="check"><input type="checkbox" name="marketing_opt_in" value="1" <%= customer.marketing_opt_in ? 'checked' : '' %>> موافق على رسائل تسويقية</label>
+        <button class="btn btn--block">حفظ</button>
+      </div>
+    </div>
+  </form>
+</div>
+<%- include('../partials/foot') %>

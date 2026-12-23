@@ -1,0 +1,67 @@
+<%- include('../partials/head') %>
+<div class="page-head">
+  <div>
+    <h1 class="page-title">التقييمات</h1>
+    <div class="page-sub">التقييمات بتظهر على الموقع بعد موافقتك</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <a href="/admin/reviews?status=pending" class="<%= status === 'pending' ? 'active' : '' %>">بانتظار المراجعة <span class="n"><%= counts.pending %></span></a>
+  <a href="/admin/reviews?status=published" class="<%= status === 'published' ? 'active' : '' %>">منشورة <span class="n"><%= counts.published %></span></a>
+  <a href="/admin/reviews?status=rejected" class="<%= status === 'rejected' ? 'active' : '' %>">مرفوضة <span class="n"><%= counts.rejected %></span></a>
+</div>
+
+<div class="card" style="margin-top:0">
+  <div class="card__body card__body--flush">
+    <% if (!rows.length) { %>
+      <div class="empty"><h3>مفيش تقييمات هنا</h3><p>التقييمات بتيجي من العملاء بعد تسليم الطلب.</p></div>
+    <% } else { %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>المنتج</th><th>العميل</th><th>شراء مؤكد</th><th>التقييم</th><th>الرأي</th><th>التاريخ</th><th></th></tr></thead>
+        <tbody>
+        <% rows.forEach(function(r){ %>
+          <tr>
+            <td><a class="t-title" href="/p/<%= r.slug %>" target="_blank" rel="noopener"><%= r.name_ar %></a></td>
+            <td class="t-sub"><%= r.author_name %><% if (r.customer_phone) { %><div class="num" dir="ltr" style="font-size:11px;color:var(--ink-3)"><%= String(r.customer_phone).replace(/(\d{4})\d{4}(\d{3})/, '$1****$2') %></div><% } %></td>
+            <td>
+              <% if (r.order_number) { %>
+                <a class="mono" href="/admin/orders/<%= r.order_id %>" dir="ltr"><%= r.order_number %></a>
+                <div class="t-sub"><span class="badge badge--delivered">مسلّم</span></div>
+              <% } else { %><span class="badge badge--cancelled">بدون طلب</span><% } %>
+            </td>
+            <td><span class="badge badge--gold"><%= '★'.repeat(r.rating) %></span></td>
+            <td class="t-sub" style="max-width:320px"><%= r.body || '' %></td>
+            <td class="num t-sub"><%= fmtDate(r.created_at) %></td>
+            <td class="t-right">
+              <div class="row-actions">
+                <% if (r.status !== 'published') { %>
+                <form method="post" action="/admin/reviews/<%= r.id %>/status" style="margin:0">
+                  <input type="hidden" name="_csrf" value="<%= csrf %>">
+                  <input type="hidden" name="status" value="published">
+                  <button class="btn btn--sm">نشر</button>
+                </form>
+                <% } %>
+                <% if (r.status !== 'rejected') { %>
+                <form method="post" action="/admin/reviews/<%= r.id %>/status" style="margin:0">
+                  <input type="hidden" name="_csrf" value="<%= csrf %>">
+                  <input type="hidden" name="status" value="rejected">
+                  <button class="btn btn--ghost btn--sm">رفض</button>
+                </form>
+                <% } %>
+                <form method="post" action="/admin/reviews/<%= r.id %>/delete" data-confirm="حذف التقييم؟" style="margin:0">
+                  <input type="hidden" name="_csrf" value="<%= csrf %>">
+                  <button class="btn btn--danger btn--sm">حذف</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        <% }); %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/foot') %>

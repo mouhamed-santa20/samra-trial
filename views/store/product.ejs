@@ -1,0 +1,249 @@
+<%- include('partials/head') %>
+<div class="wrap">
+  <% if (q.ok) { %><div class="alert alert--ok" style="margin-top:14px"><%= q.ok %> — <a href="/cart" style="text-decoration:underline">اعرض السلة</a></div><% } %>
+  <% if (q.err) { %><div class="alert alert--err" style="margin-top:14px"><%= q.err %></div><% } %>
+  <div style="padding:14px 0 0;font-size:11.5px;color:var(--ink-3)">
+    <a href="/">الرئيسية</a> ·
+    <% if (p.cat_slug) { %><a href="/c/<%= p.cat_slug %>"><%= p.cat_name %></a> · <% } %>
+    <span><%= p.name_ar %></span>
+  </div>
+
+  <div class="pdp">
+    <div>
+      <div class="gallery__main">
+        <% if (images.length) { %>
+          <img id="mainImg" src="<%= images[0].path %>" alt="<%= p.name_ar %>">
+        <% } else { %>
+          <img id="mainImg" src="/img/mark-full.png" alt="<%= p.name_ar %>" style="object-fit:contain;padding:18%;opacity:.5">
+        <% } %>
+      </div>
+      <% if (images.length > 1) { %>
+      <div class="gallery__thumbs" id="thumbs">
+        <% images.forEach(function(img, i){ %>
+          <button type="button" class="<%= i === 0 ? 'on' : '' %>" data-src="<%= img.path %>"><img src="<%= img.path %>" alt=""></button>
+        <% }); %>
+      </div>
+      <% } %>
+    </div>
+
+    <div class="pdp__info">
+      <% if (p.cat_name) { %><div class="pdp__cat"><%= p.cat_name %></div><% } %>
+      <h1 class="pdp__title"><%= p.name_ar %></h1>
+      <div class="pdp__price">
+        <strong class="num"><%= money(p.price) %></strong>
+        <% if (discountPct) { %><del class="num"><%= money(p.compare_price) %></del><span class="pdp__save">وفّر <span dir="ltr"><%= discountPct %>%</span></span><% } %>
+      </div>
+      <div class="muted" style="font-size:11.5px">شامل الضريبة · الشحن بيتحسب عند إتمام الطلب</div>
+
+      <% if (p.short_desc) { %><p class="pdp__desc"><%= p.short_desc %></p><% } %>
+
+      <form method="post" action="/cart/add" id="addForm">
+        <input type="hidden" name="variant_id" id="variantId" value="">
+        <input type="hidden" name="back" id="backField" value="/p/<%= p.slug %>">
+
+        <% if (colors.length > 1) { %>
+        <div class="opt">
+          <div class="opt__head"><span class="label">اللون</span><span class="muted" id="colorName" style="font-size:11.5px"><%= colors[0].name %></span></div>
+          <div class="colors" id="colorList">
+            <% colors.forEach(function(c, i){ %>
+              <button type="button" class="color-btn <%= i === 0 ? 'on' : '' %>" data-i="<%= i %>">
+                <% if (c.hex) { %><span class="swatch" style="background:<%= c.hex %>"></span><% } %><%= c.name %>
+              </button>
+            <% }); %>
+          </div>
+        </div>
+        <% } %>
+
+        <div class="opt">
+          <div class="opt__head">
+            <span class="label">المقاس</span>
+            <a href="/pages/size-guide" target="_blank" rel="noopener">دليل المقاسات</a>
+          </div>
+          <div class="sizes" id="sizeList"></div>
+          <div class="muted" id="sizeHint" style="font-size:11.5px;margin-top:6px"></div>
+        </div>
+
+        <div class="opt" style="display:flex;align-items:center;gap:12px">
+          <div class="qty">
+            <button type="button" id="qMinus">−</button>
+            <input type="number" name="qty" id="qty" value="1" min="1" max="1" readonly>
+            <button type="button" id="qPlus">+</button>
+          </div>
+          <span class="muted" id="stockHint" style="font-size:11.5px"></span>
+        </div>
+
+        <div class="pdp__actions">
+          <button class="btn btn--wide" type="submit" id="addBtn" disabled>أضف للسلة</button>
+          <button class="btn btn--ghost btn--wide" type="submit" id="buyBtn" name="back" value="/checkout" disabled>اشتري الآن</button>
+        </div>
+      </form>
+
+      <div class="pdp__note">
+        <span>الدفع عند الاستلام</span><span>إنستاباي</span><span>فودافون كاش</span><span>استبدال خلال ١٤ يوم</span>
+      </div>
+
+      <div class="pdp__meta">
+        <% if (p.description) { %>
+        <details class="acc" open><summary>التفاصيل</summary><div class="acc__body"><%= p.description %></div></details>
+        <% } %>
+        <% if (p.material || p.care || p.origin_country) { %>
+        <details class="acc"><summary>الخامة والعناية</summary>
+          <div class="acc__body">
+            <% if (p.material) { %><div>الخامة: <%= p.material %></div><% } %>
+            <% if (p.care) { %><div>العناية: <%= p.care %></div><% } %>
+            <% if (p.origin_country) { %><div>بلد المنشأ: <%= p.origin_country %></div><% } %>
+          </div>
+        </details>
+        <% } %>
+        <details class="acc"><summary>جدول المقاسات</summary>
+          <div class="acc__body">
+            <table class="size-table">
+              <thead><tr><th>المقاس</th><th>الصدر (سم)</th><th>الطول (سم)</th></tr></thead>
+              <tbody>
+                <tr><td>M</td><td>94–98</td><td>68</td></tr>
+                <tr><td>L</td><td>100–104</td><td>70</td></tr>
+                <tr><td>XL</td><td>106–110</td><td>72</td></tr>
+                <tr><td>2XL</td><td>112–116</td><td>74</td></tr>
+                <tr><td>3XL</td><td>118–122</td><td>76</td></tr>
+              </tbody>
+            </table>
+            <div style="font-size:11.5px;color:var(--ink-3)">لو بين مقاسين، خد الأكبر للقصّات الواسعة.</div>
+          </div>
+        </details>
+        <details class="acc"><summary>الشحن والاسترجاع</summary>
+          <div class="acc__body">
+            <p style="margin:0 0 6px"><%= s.shipping_note || 'الشحن لكل محافظات مصر خلال ٢–٥ أيام عمل' %></p>
+            <p style="margin:0"><%= s.return_policy_note || 'الاستبدال والاسترجاع خلال ١٤ يوم بشرط عدم الاستخدام' %></p>
+          </div>
+        </details>
+      </div>
+
+      <details class="acc" style="margin-top:16px">
+        <summary>اكتب تقييمك</summary>
+        <div class="acc__body">
+          <p class="muted" style="font-size:11.5px">التقييم بيتاح بعد تسليم الطلب. اكتب رقم الطلب والهاتف اللي طلبت بيه.</p>
+          <form method="post" action="/p/<%= p.slug %>/review">
+            <div class="field"><label>اسمك</label><input class="input" name="author_name" placeholder="اختياري"></div>
+            <div class="field"><label>رقم الطلب</label><input class="input" name="order_number" dir="ltr" placeholder="SM-26-0001" required></div>
+            <div class="field"><label>رقم الهاتف</label><input class="input" name="phone" dir="ltr" placeholder="01xxxxxxxxx" required></div>
+            <div class="field"><label>التقييم</label>
+              <select class="input" name="rating">
+                <option value="5">★★★★★ — ممتاز</option>
+                <option value="4">★★★★☆ — جيد جدًا</option>
+                <option value="3">★★★☆☆ — جيد</option>
+                <option value="2">★★☆☆☆ — مقبول</option>
+                <option value="1">★☆☆☆☆ — ضعيف</option>
+              </select>
+            </div>
+            <div class="field"><label>رأيك</label><textarea class="input" name="body" maxlength="800" placeholder="الخامة، المقاس، التجربة"></textarea></div>
+            <button class="btn btn--ghost btn--wide">إرسال التقييم</button>
+          </form>
+        </div>
+      </details>
+
+      <a class="btn btn--ghost btn--wide" style="margin-top:14px" target="_blank" rel="noopener"
+         href="https://wa.me/<%= s.whatsapp || '' %>?text=<%= encodeURIComponent('استفسار عن: ' + p.name_ar) %>">استفسر على واتساب</a>
+    </div>
+  </div>
+
+  <% if (reviews.length) { %>
+  <section class="section">
+    <div class="section__head"><h2>آراء العملاء (<%= reviews.length %>)</h2></div>
+    <div class="reviews">
+      <% reviews.forEach(function(r){ %>
+        <div class="review">
+          <div class="stars"><%= '★'.repeat(r.rating) %><%= '☆'.repeat(5 - r.rating) %></div>
+          <% if (r.body) { %><p><%= r.body %></p><% } %>
+          <div class="muted" style="font-size:11.5px;margin-top:8px"><%= r.author_name %></div>
+        </div>
+      <% }); %>
+    </div>
+  </section>
+  <% } %>
+
+  <% if (related.length) { %>
+  <section class="section">
+    <div class="section__head"><h2>قد يعجبك كذلك</h2></div>
+    <div class="grid-products">
+      <% related.forEach(function(r){ %><%- include('partials/card', { p: r }) %><% }); %>
+    </div>
+  </section>
+  <% } %>
+</div>
+
+<script>
+(function(){
+  var colors = <%- JSON.stringify(colors) %>;
+  var ci = 0, sizeId = null;
+  var sizeList = document.getElementById('sizeList');
+  var colorName = document.getElementById('colorName');
+  var variantId = document.getElementById('variantId');
+  var addBtn = document.getElementById('addBtn'), buyBtn = document.getElementById('buyBtn');
+  var qty = document.getElementById('qty'), stockHint = document.getElementById('stockHint'), sizeHint = document.getElementById('sizeHint');
+
+  function renderSizes(){
+    var c = colors[ci] || {sizes:[]};
+    if (colorName) colorName.textContent = c.name || '';
+    sizeList.innerHTML = '';
+    var any = false;
+    (c.sizes || []).forEach(function(s){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'size-btn'; b.textContent = s.size || 'مقاس واحد';
+      if (s.available <= 0) { b.disabled = true; }
+      else { any = true; }
+      b.onclick = function(){
+        Array.prototype.forEach.call(sizeList.children, function(x){ x.classList.remove('on'); });
+        b.classList.add('on');
+        sizeId = s.id;
+        variantId.value = s.id;
+        qty.max = s.available; qty.value = 1;
+        addBtn.disabled = false; buyBtn.disabled = false;
+        stockHint.textContent = s.available <= 3 ? ('آخر ' + s.available + ' قطع') : '';
+        sizeHint.textContent = '';
+      };
+      sizeList.appendChild(b);
+    });
+    if (!any) sizeHint.textContent = 'اللون ده خلص من المخزون';
+    else sizeHint.textContent = 'اختر المقاس';
+    sizeId = null; variantId.value = ''; addBtn.disabled = true; buyBtn.disabled = true; stockHint.textContent = '';
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.color-btn'), function(btn){
+    btn.onclick = function(){
+      Array.prototype.forEach.call(document.querySelectorAll('.color-btn'), function(x){ x.classList.remove('on'); });
+      btn.classList.add('on');
+      ci = parseInt(btn.getAttribute('data-i'), 10) || 0;
+      renderSizes();
+    };
+  });
+
+  document.getElementById('qMinus').onclick = function(){ qty.value = Math.max(1, (parseInt(qty.value,10)||1) - 1); };
+  document.getElementById('qPlus').onclick = function(){ var m = parseInt(qty.max,10)||1; qty.value = Math.min(m, (parseInt(qty.value,10)||1) + 1); };
+
+  var form = document.getElementById('addForm');
+  if (form) form.addEventListener('submit', function(){
+    if (!variantId.value) return;
+    var c = colors[ci] || {name:''};
+    var price = 0;
+    (c.sizes || []).forEach(function(s){ if (String(s.id) === String(variantId.value)) price = s.price; });
+    window.SAMRA_TRACK && window.SAMRA_TRACK('add_to_cart', {
+      currency: 'EGP', value: (price * (parseInt(qty.value,10)||1)) / 100,
+      items: [{ item_id: '<%= p.sku || p.id %>', item_name: '<%= p.name_ar %>', price: price/100, quantity: parseInt(qty.value,10)||1 }]
+    });
+  });
+
+  var thumbs = document.getElementById('thumbs');
+  if (thumbs) Array.prototype.forEach.call(thumbs.querySelectorAll('button'), function(b){
+    b.onclick = function(){
+      Array.prototype.forEach.call(thumbs.querySelectorAll('button'), function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      document.getElementById('mainImg').src = b.getAttribute('data-src');
+    };
+  });
+
+  renderSizes();
+  var first = sizeList.querySelector('.size-btn:not([disabled])');
+  if (first) first.click();
+})();
+</script>
+<%- include('partials/foot') %>

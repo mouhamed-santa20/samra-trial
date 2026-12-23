@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title><%= title %> · SAMRA</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/img/mark-s.png">
+<link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+<%
+  const roleAr = { owner:'مالك', admin:'مدير', orders:'موظف طلبات', content:'موظف محتوى' };
+%>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar__brand">
+      <img src="/img/mark-full.png" alt="SAMRA">
+      <span class="tag">ADMIN · إدارة المتجر</span>
+    </div>
+    <nav class="nav">
+      <% nav.forEach(function(n){ %>
+        <a href="<%= n.href %>" class="<%= (path === n.href || (n.href !== '/admin' && path.indexOf(n.href) === 0)) ? 'active' : '' %>"><%= n.label %></a>
+      <% }); %>
+    </nav>
+    <div class="sidebar__foot">
+      <strong><%= user ? user.name : 'زائر' %></strong>
+      <%= user ? (roleAr[user.role] || user.role) : '' %>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <div class="main">
+    <header class="topbar">
+      <button class="hamburger" id="burger" aria-label="القائمة">☰</button>
+      <div class="topbar__title"><%= title %></div>
+      <div class="topbar__spacer"></div>
+      <a class="btn btn--ghost btn--sm" href="/" target="_blank" rel="noopener">المتجر</a>
+      <form method="post" action="/admin/logout" style="margin:0">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <button class="btn btn--ghost btn--sm" type="submit">خروج</button>
+      </form>
+    </header>
+    <main class="content">
+      <% if (flash.ok) { %><div class="flash flash--ok"><%= flash.ok %></div><% } %>
+      <% if (flash.err) { %><div class="flash flash--err"><%= flash.err %></div><% } %>

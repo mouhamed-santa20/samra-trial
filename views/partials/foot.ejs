@@ -1,0 +1,16 @@
+    </main>
+  </div>
+</div>
+<script>
+  var burger = document.getElementById('burger'), sidebar = document.getElementById('sidebar'), scrim = document.getElementById('scrim');
+  if (burger) burger.addEventListener('click', function(){ sidebar.classList.toggle('open'); scrim.classList.toggle('on'); });
+  if (scrim) scrim.addEventListener('click', function(){ sidebar.classList.remove('open'); scrim.classList.remove('on'); });
+  document.querySelectorAll('form[data-confirm]').forEach(function(f){
+    f.addEventListener('submit', function(e){ if (!confirm(f.getAttribute('data-confirm'))) e.preventDefault(); });
+  });
+  document.querySelectorAll('[data-toggle-target]').forEach(function(b){
+    b.addEventListener('click', function(){ var t = document.querySelector(b.getAttribute('data-toggle-target')); if (t) t.classList.toggle('hidden'); });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<%- include('../partials/head') %>
+<div class="page-head">
+  <div>
+    <h1 class="page-title">المنتجات</h1>
+    <div class="page-sub"><%= total %> منتج · المخزون بيتحسب لكل لون ومقاس على حدة</div>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--ghost btn--sm" href="/admin/products/export.csv">تصدير CSV</a>
+    <a class="btn btn--ghost btn--sm" href="/admin/products/import">استيراد</a>
+    <a class="btn btn--sm" href="/admin/products/new">+ منتج جديد</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card__body">
+    <form class="filters" method="get" action="/admin/products">
+      <div class="field field--grow">
+        <label class="label">بحث</label>
+        <input class="input" name="q" value="<%= q.q || '' %>" placeholder="اسم المنتج أو الكود">
+      </div>
+      <div class="field">
+        <label class="label">التصنيف</label>
+        <select class="select" name="cat">
+          <option value="">الكل</option>
+          <% cats.forEach(function(c){ %><option value="<%= c.id %>" <%= String(q.cat) === String(c.id) ? 'selected' : '' %>><%= c.name_ar %></option><% }); %>
+        </select>
+      </div>
+      <div class="field">
+        <label class="label">الحالة</label>
+        <select class="select" name="state">
+          <option value="">الكل</option>
+          <option value="active" <%= q.state === 'active' ? 'selected' : '' %>>ظاهر</option>
+          <option value="hidden" <%= q.state === 'hidden' ? 'selected' : '' %>>مخفي</option>
+          <option value="out" <%= q.state === 'out' ? 'selected' : '' %>>خلص من المخزون</option>
+        </select>
+      </div>
+      <button class="btn btn--ghost">تصفية</button>
+      <a class="btn btn--link" href="/admin/products">مسح</a>
+    </form>
+  </div>
+</div>
+
+<div class="card" style="margin-top:18px">
+  <div class="card__body card__body--flush">
+    <% if (!rows.length) { %>
+      <div class="empty"><h3>مفيش منتجات</h3><p>ابدأ بإضافة أول منتج من الزر فوق.</p><a class="btn btn--sm" href="/admin/products/new">+ منتج جديد</a></div>
+    <% } else { %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th></th><th>المنتج</th><th>التصنيف</th><th>السعر</th><th>التكلفة</th><th>المتاح</th><th>الحالة</th><th></th></tr>
+        </thead>
+        <tbody>
+        <% rows.forEach(function(p){ %>
+          <tr>
+            <td><% if (p.img) { %><img class="thumb" src="<%= p.img %>" alt=""><% } else { %><div class="thumb"></div><% } %></td>
+            <td>
+              <a href="/admin/products/<%= p.id %>" class="t-title"><%= p.name_ar %></a>
+              <div class="t-sub"><%= p.sku || 'بدون كود' %> · <%= p.variants %> متغير</div>
+            </td>
+            <td class="t-sub"><%= p.cat || '—' %></td>
+            <td class="num"><%= money(p.price) %><% if (p.compare_price) { %><div class="t-sub" style="text-decoration:line-through"><%= money(p.compare_price) %></div><% } %></td>
+            <td class="num t-sub"><%= money(p.cost_price) %></td>
+            <td class="num"><span class="badge <%= p.avail <= 0 ? 'badge--cancelled' : (p.avail <= 5 ? 'badge--preparing' : 'badge--delivered') %>"><%= p.avail %></span></td>
+            <td>
+              <% if (p.is_active) { %><span class="badge badge--ok">ظاهر</span><% } else { %><span class="badge badge--off">مخفي</span><% } %>
+              <% if (p.is_new) { %><span class="badge badge--gold">جديد</span><% } %>
+            </td>
+            <td class="t-right">
+              <div class="row-actions">
+                <a class="btn btn--ghost btn--sm" href="/admin/products/<%= p.id %>">تعديل</a>
+                <form method="post" action="/admin/products/<%= p.id %>/delete" data-confirm="متأكد من حذف المنتج؟" style="margin:0">
+                  <input type="hidden" name="_csrf" value="<%= csrf %>">
+                  <button class="btn btn--danger btn--sm">حذف</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        <% }); %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+</div>
+
+<% if (pages > 1) { %>
+<div class="row" style="margin-top:16px;justify-content:center">
+  <% for (let i = 1; i <= pages; i++) { %>
+    <a class="btn btn--sm <%= i === page ? '' : 'btn--ghost' %>" href="?page=<%= i %>&q=<%= q.q || '' %>&cat=<%= q.cat || '' %>&state=<%= q.state || '' %>"><%= i %></a>
+  <% } %>
+</div>
+<% } %>
+<%- include('../partials/foot') %>

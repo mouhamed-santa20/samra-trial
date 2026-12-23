@@ -1,0 +1,62 @@
+<%- include('../partials/head') %>
+<div class="page-head">
+  <div>
+    <h1 class="page-title"><%= isNew ? 'كوبون جديد' : coupon.code %></h1>
+    <div class="page-sub">الشروط بتتطبق تلقائيًا وقت الشراء</div>
+  </div>
+  <div class="page-head__actions"><a class="btn btn--ghost btn--sm" href="/admin/coupons">رجوع</a></div>
+</div>
+
+<form class="card" method="post" action="<%= isNew ? '/admin/coupons' : '/admin/coupons/' + coupon.id %>">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="card__body">
+    <div class="form-grid">
+      <div class="field"><label class="label">الكود <span class="req">*</span></label><input class="input" name="code" dir="ltr" required value="<%= coupon ? coupon.code : '' %>" placeholder="SAMRA10"></div>
+      <div class="field"><label class="label">وصف مختصر</label><input class="input" name="description" value="<%= coupon && coupon.description ? coupon.description : '' %>"></div>
+      <div class="field"><label class="label">نوع الخصم</label>
+        <select class="select" name="type">
+          <option value="percent" <%= coupon && coupon.type === 'percent' ? 'selected' : '' %>>نسبة %</option>
+          <option value="fixed" <%= coupon && coupon.type === 'fixed' ? 'selected' : '' %>>مبلغ ثابت</option>
+          <option value="free_shipping" <%= coupon && coupon.type === 'free_shipping' ? 'selected' : '' %>>شحن مجاني</option>
+        </select>
+      </div>
+      <div class="field"><label class="label">القيمة</label><input class="input num" name="value" value="<%= coupon && coupon.type === 'fixed' ? coupon.value / 100 : (coupon ? coupon.value : '') %>" placeholder="10 للنسبة أو 100 للمبلغ"><span class="help">لو النوع نسبة اكتب رقم من ١ لـ ١٠٠</span></div>
+      <div class="field"><label class="label">حد أدنى للطلب</label><input class="input num" name="min_order_total" value="<%= coupon && coupon.min_order_total ? coupon.min_order_total / 100 : '' %>" placeholder="0"></div>
+      <div class="field"><label class="label">أقصى قيمة خصم</label><input class="input num" name="max_discount" value="<%= coupon && coupon.max_discount ? coupon.max_discount / 100 : '' %>" placeholder="اختياري"></div>
+      <div class="field"><label class="label">يبدأ من</label><input class="input" type="date" name="starts_at" value="<%= coupon && coupon.starts_at ? coupon.starts_at.slice(0,10) : '' %>"></div>
+      <div class="field"><label class="label">ينتهي في</label><input class="input" type="date" name="ends_at" value="<%= coupon && coupon.ends_at ? coupon.ends_at.slice(0,10) : '' %>"></div>
+      <div class="field"><label class="label">أقصى عدد استخدامات</label><input class="input num" name="usage_limit" value="<%= coupon && coupon.usage_limit ? coupon.usage_limit : '' %>" placeholder="غير محدود"></div>
+      <div class="field"><label class="label">مرات الاستخدام للعميل الواحد</label><input class="input num" name="per_customer_limit" value="<%= coupon ? coupon.per_customer_limit : 1 %>"></div>
+      <div class="field"><label class="label">ينطبق على</label>
+        <select class="select" name="applies_to">
+          <option value="all" <%= !coupon || coupon.applies_to === 'all' ? 'selected' : '' %>>كل المنتجات</option>
+          <option value="categories" <%= coupon && coupon.applies_to === 'categories' ? 'selected' : '' %>>تصنيفات محددة</option>
+          <option value="products" <%= coupon && coupon.applies_to === 'products' ? 'selected' : '' %>>منتجات محددة</option>
+        </select>
+      </div>
+      <div class="field"><label class="label">خيارات</label>
+        <div class="stack" style="gap:6px">
+          <label class="check"><input type="checkbox" name="first_order_only" value="1" <%= coupon && coupon.first_order_only ? 'checked' : '' %>> لأول طلب فقط</label>
+          <label class="check"><input type="checkbox" name="is_active" value="1" <%= !coupon || coupon.is_active ? 'checked' : '' %>> مفعّل</label>
+        </div>
+      </div>
+      <div class="field field--full">
+        <label class="label">تصنيفات الكوبون (لو «تصنيفات محددة»)</label>
+        <select class="select" name="category_ids" multiple size="6">
+          <% var selCats = targets.filter(function(t){ return t.target_type === 'category'; }).map(function(t){ return t.target_id; }); %>
+          <% cats.forEach(function(c){ %><option value="<%= c.id %>" <%= selCats.indexOf(c.id) >= 0 ? 'selected' : '' %>><%= c.name_ar %></option><% }); %>
+        </select>
+        <span class="help">اضغط Ctrl (أو Cmd) لاختيار أكثر من تصنيف</span>
+      </div>
+      <div class="field field--full">
+        <label class="label">منتجات الكوبون (لو «منتجات محددة»)</label>
+        <select class="select" name="product_ids" multiple size="6">
+          <% var selProds = targets.filter(function(t){ return t.target_type === 'product'; }).map(function(t){ return t.target_id; }); %>
+          <% products.forEach(function(p){ %><option value="<%= p.id %>" <%= selProds.indexOf(p.id) >= 0 ? 'selected' : '' %>><%= p.name_ar %></option><% }); %>
+        </select>
+      </div>
+    </div>
+    <div class="form-actions"><button class="btn">حفظ الكوبون</button></div>
+  </div>
+</form>
+<%- include('../partials/foot') %>

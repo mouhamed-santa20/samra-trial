@@ -1,0 +1,12 @@
+<%- include('partials/head') %>
+<div class="wrap" style="max-width:520px">
+  <div class="listing-head"><h1>تتبع الطلب</h1><p>اكتب رقم الطلب والهاتف اللي طلبت بيه</p></div>
+  <% if (typeof err !== 'undefined' && err) { %><div class="alert alert--err"><%= err %></div><% } %>
+  <% if (q.err) { %><div class="alert alert--err"><%= q.err %></div><% } %>
+  <form method="post" action="/track" style="margin-bottom:50px">
+    <div class="field"><label>رقم الطلب</label><input class="input" name="order_number" dir="ltr" placeholder="SM-26-0001" required></div>
+    <div class="field"><label>رقم الهاتف</label><input class="input" name="phone" dir="ltr" placeholder="01xxxxxxxxx" required></div>
+    <button class="btn btn--wide">اعرض الطلب</button>
+  </form>
+</div>
+<%- include('partials/foot') %>

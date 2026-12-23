@@ -1,0 +1,15 @@
+module.exports = [
+  { area: 'dashboard', href: '/admin', label: 'الرئيسية' },
+  { area: 'orders', href: '/admin/orders', label: 'الطلبات' },
+  { area: 'products', href: '/admin/products', label: 'المنتجات' },
+  { area: 'categories', href: '/admin/categories', label: 'التصنيفات' },
+  { area: 'products', href: '/admin/attributes', label: 'الألوان والمقاسات' },
+  { area: 'products', href: '/admin/reviews', label: 'التقييمات' },
+  { area: 'customers', href: '/admin/customers', label: 'العملاء' },
+  { area: 'coupons', href: '/admin/coupons', label: 'الكوبونات' },
+  { area: 'shipping', href: '/admin/shipping', label: 'الشحن والمحافظات' },
+  { area: 'reports', href: '/admin/reports', label: 'التقارير والأرباح' },
+  { area: 'settings', href: '/admin/settings', label: 'إعدادات المتجر' },
+  { area: 'settings', href: '/admin/pages', label: 'صفحات الموقع' },
+  { area: 'users', href: '/admin/users', label: 'المستخدمون والصلاحيات' },
+];

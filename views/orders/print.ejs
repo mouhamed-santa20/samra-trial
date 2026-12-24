@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>فاتورة <%= order.order_number %></title>
-<link rel="stylesheet" href="/css/admin.css">
+<link rel="stylesheet" href="/css/admin.css?v=<%= (process.env.RENDER_GIT_COMMIT || 'dev').slice(0,7) %>">
 <style>
   @page { size: A4; margin: 14mm; }
   body { background: #fff; }

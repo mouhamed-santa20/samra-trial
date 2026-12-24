@@ -6,7 +6,7 @@
 <title>SAMRA — هدوم. تدوم.</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/img/mark-s.png">
-<link rel="stylesheet" href="/css/admin.css">
+<link rel="stylesheet" href="/css/admin.css?v=<%= (process.env.RENDER_GIT_COMMIT || 'dev').slice(0,7) %>">
 <style>
   .land{min-height:100vh;display:grid;place-items:center;text-align:center;padding:30px}
   .land img{height:60px;margin-bottom:26px}

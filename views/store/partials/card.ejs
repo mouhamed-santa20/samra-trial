@@ -4,7 +4,7 @@
 %>
 <a class="pcard" href="/p/<%= p.slug %>">
   <div class="pcard__media">
-    <% if (p.img) { %><img src="<%= p.img %>" alt="<%= p.name_ar %>" loading="lazy"><% } %>
+    <% if (p.img) { %><img src="<%= p.img %>" alt="<%= p.name_ar %>" loading="lazy"><% } else { %><img src="/img/placeholder-product.svg" alt="<%= p.name_ar %> — صور قريبًا" loading="lazy"><% } %>
     <% if (pct) { %><span class="pcard__flag pcard__flag--sale" dir="ltr">−<%= pct %>%</span><% } else if (p.is_new) { %><span class="pcard__flag">جديد</span><% } %>
     <% if (out) { %><span class="pcard__out">خلص من المخزون</span><% } %>
   </div>

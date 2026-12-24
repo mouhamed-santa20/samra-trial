@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title><%= title %> · <%= s.store_name_ar || 'سمرة' %></title>
 <meta name="description" content="<%= typeof metaDescription !== 'undefined' ? metaDescription : (s.tagline || 'ملابس رجالي بخامة نضيفة وتفصيل محترم') %>">
-<meta name="theme-color" content="#f6f1e8">
+<meta name="theme-color" content="#F2E8D9">
 <% if (s.gsc_verification) { %><meta name="google-site-verification" content="<%= s.gsc_verification %>"><% } %>
 <meta property="og:title" content="<%= title %> · <%= s.store_name_en || 'SAMRA' %>">
 <meta property="og:site_name" content="SAMRA">
@@ -16,13 +16,14 @@
 <% if (s.ga4_id) { %><script async src="https://www.googletagmanager.com/gtag/js?id=<%= s.ga4_id %>"></script><% } %>
 </head>
 <body>
-<% if (s.trial) { %><div style="background:#14110e;color:#f8f3e9;text-align:center;font-size:11.5px;padding:7px 12px;letter-spacing:.02em">نسخة تجربة للمراجعة — بيانات وهمية، والدفع الحقيقي متوقف</div><% } %>
+<% if (s.trial) { %><div style="background:#3C2028;color:#F2E8D9;text-align:center;font-size:11.5px;padding:7px 12px;letter-spacing:.02em">نسخة تجربة للمراجعة — بيانات وهمية، والدفع الحقيقي متوقف</div><% } %>
 <div class="announce"><%= s.shipping_note || 'الشحن لكل محافظات مصر' %></div>
 <header class="site-header">
   <div class="site-header__row">
     <button class="site-header__burger" id="burger" aria-label="القائمة">☰</button>
     <a class="site-header__logo" href="/">
       <img src="/img/mark-full.png" alt="SAMRA">
+      <span class="sr">SAMRA | WEAR CONFIDENCE</span>
     </a>
     <nav class="site-nav">
       <a href="/new">وصل حديثًا</a>

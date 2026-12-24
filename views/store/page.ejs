@@ -3,6 +3,12 @@
   <div class="listing-head"><h1><%= p.title_ar %></h1></div>
   <div class="page-body" style="padding-bottom:50px;font-size:14px;line-height:2;color:var(--ink-2)">
     <%- p.body_html %>
+    <% if (p.slug === 'size-guide') { %>
+    <div style="margin-top:18px;padding:14px;border:1px solid var(--line);background:var(--card)">
+      <div style="font-size:13px;margin-bottom:8px">محتار في المقاس؟ ابعتلنا وزنك وطولك على واتساب وهنساعدك تختار.</div>
+      <a class="btn btn--sm" href="https://wa.me/<%= s.whatsapp %>?text=<%= encodeURIComponent('محتاج مساعدة في اختيار المقاس') %>" target="_blank" rel="noopener">اسأل عن المقاس على واتساب</a>
+    </div>
+    <% } %>
   </div>
 </div>
 <%- include('partials/foot') %>

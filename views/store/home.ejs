@@ -1,17 +1,20 @@
 <%- include('partials/head') %>
 
-<% if (hero) { %>
 <section class="hero">
   <div class="hero__media">
-    <img src="<%= hero.img || '/img/demo/hero.webp' %>" alt="<%= hero.name_ar %>">
+    <% if (hero && hero.img) { %>
+      <img src="<%= hero.img %>" alt="<%= hero.name_ar %>">
+    <% } else { %>
+      <img src="/img/placeholder-wide.svg" alt="SAMRA — الصور قريبًا">
+    <% } %>
   </div>
   <div class="hero__caption">
-    <h1><%= s.tagline || 'هدوم. تدوم.' %></h1>
-    <p><%= s.store_name_ar || 'سمرة' %> — ملابس رجالي بخامة نضيفة وتفصيل محترم، بتتعمل عشان تلبسها كل يوم وتفضل معاك.</p>
-    <a class="btn" href="#new">تسوق الآن</a>
+    <div class="label" style="margin-bottom:8px"><%= s.store_name_en || 'SAMRA' %> | WEAR CONFIDENCE</div>
+    <h1>أناقتك تبدأ من اختيارك.</h1>
+    <p><%= s.store_name_ar || 'سمرة' %> — <%= s.tagline || 'هدوم. تدوم.' %> ملابس رجالي بخامة نضيفة وتفصيل محترم، بتتعمل عشان تلبسها كل يوم وتفضل معاك.</p>
+    <a class="btn" href="/new">تسوق أحدث الموديلات</a>
   </div>
 </section>
-<% } %>
 
 <section class="section wrap" id="new">
   <div class="section__head">
@@ -28,7 +31,7 @@
   <div class="cats">
     <% cats.forEach(function(c){ %>
       <a class="cat" href="/c/<%= c.slug %>">
-        <% if (c.img) { %><img src="<%= c.img %>" alt="<%= c.name_ar %>" loading="lazy"><% } %>
+        <% if (c.img) { %><img src="<%= c.img %>" alt="<%= c.name_ar %>" loading="lazy"><% } else { %><img src="/img/placeholder-product.svg" alt="<%= c.name_ar %>" loading="lazy"><% } %>
         <span><%= c.name_ar %> <span class="muted" style="font-size:10.5px">(<%= c.n %>)</span></span>
       </a>
     <% }); %>
@@ -56,7 +59,7 @@
 <section class="section wrap">
   <div class="story-block">
     <div class="story-block__media">
-      <img src="/img/demo/hero.webp" alt="سمرة">
+      <img src="/img/placeholder-wide.svg" alt="سمرة — من 1995">
     </div>
     <div>
       <div class="label" style="margin-bottom:8px">عن سمرة · من 1995</div>
@@ -84,5 +87,19 @@
   </div>
 </section>
 <% } %>
+
+<section class="section wrap">
+  <div class="section__head"><h2>الشحن والاستبدال والتواصل</h2></div>
+  <div class="cats" style="grid-template-columns:1fr;gap:10px">
+    <div class="order-box" style="margin:0">
+      <div style="font-size:13px;line-height:1.9">
+        <div><strong>الشحن:</strong> <%= s.shipping_note || 'لكل محافظات مصر خلال ٢–٥ أيام عمل' %></div>
+        <div><strong>الاستبدال والاسترجاع:</strong> <%= s.return_policy_note || 'خلال ١٤ يوم بشرط عدم الاستخدام' %></div>
+        <div><strong>الدفع:</strong> <%= s.payment_note || 'الدفع عند الاستلام · إنستاباي · فودافون كاش' %></div>
+        <div><strong>تواصل:</strong> <a href="/pages/contact" style="text-decoration:underline">اتصل بنا</a> · <a href="https://wa.me/<%= s.whatsapp || '' %>" target="_blank" rel="noopener" style="text-decoration:underline">واتساب</a></div>
+      </div>
+    </div>
+  </div>
+</section>
 
 <%- include('partials/foot') %>

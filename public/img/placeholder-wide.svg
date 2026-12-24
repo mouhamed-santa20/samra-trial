@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" role="img" aria-label="صورة قريبًا">
+  <rect width="1600" height="1000" fill="#EADFCC"/>
+  <rect x="40" y="40" width="1520" height="920" fill="none" stroke="#D5C1A5" stroke-width="2"/>
+  <g text-anchor="middle" font-family="Tajawal, Almarai, system-ui, sans-serif">
+    <text x="800" y="470" font-size="96" letter-spacing="24" fill="#3C2028">SAMRA</text>
+    <text x="800" y="530" font-size="28" letter-spacing="10" fill="#651F32">WEAR CONFIDENCE</text>
+    <text x="800" y="640" font-size="34" fill="#651F32">الصور قريبًا</text>
+  </g>
+</svg>

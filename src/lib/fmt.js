@@ -3,14 +3,12 @@ const STATUS = {
   confirmed: { ar: 'تم التأكيد', cls: 'confirmed' },
   preparing: { ar: 'قيد التجهيز', cls: 'preparing' },
   shipped: { ar: 'تم الشحن', cls: 'shipped' },
-  out_for_delivery: { ar: 'خرج للتوصيل', cls: 'out' },
   delivered: { ar: 'تم التسليم', cls: 'delivered' },
   cancelled: { ar: 'ملغي', cls: 'cancelled' },
-  returned: { ar: 'مرتجع', cls: 'returned' },
-  delivery_failed: { ar: 'فشل التسليم', cls: 'failed' },
 };
-const STATUS_ORDER = ['new', 'confirmed', 'preparing', 'shipped', 'out_for_delivery', 'delivered', 'cancelled', 'returned', 'delivery_failed'];
-const OPEN_STATUSES = ['new', 'confirmed', 'preparing', 'shipped', 'out_for_delivery'];
+const STATUS_ORDER = ['new', 'confirmed', 'preparing', 'shipped', 'delivered', 'cancelled'];
+const STATUS_ALIAS = { out_for_delivery: 'shipped', returned: 'cancelled', delivery_failed: 'cancelled' };
+const OPEN_STATUSES = ['new', 'confirmed', 'preparing', 'shipped'];
 
 function money(p, opts = {}) {
   const n = Number(p || 0) / 100;

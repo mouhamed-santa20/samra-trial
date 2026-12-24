@@ -6,7 +6,7 @@ const STATUS_FLOW = {
   delivered: { ts: 'delivered_at' },
   cancelled: { ts: 'cancelled_at' },
 };
-const OPEN = ['new', 'confirmed', 'preparing', 'shipped', 'out_for_delivery'];
+const OPEN = ['new', 'confirmed', 'preparing', 'shipped'];
 
 function nextOrderNumber(id, createdAt) {
   const d = createdAt ? new Date(createdAt.replace(' ', 'T') + 'Z') : new Date();

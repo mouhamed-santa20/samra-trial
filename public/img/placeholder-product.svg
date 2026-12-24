@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000" role="img" aria-label="صور المنتج قريبًا">
+  <rect width="800" height="1000" fill="#F7EFE3"/>
+  <rect x="26" y="26" width="748" height="948" fill="none" stroke="#D5C1A5" stroke-width="2"/>
+  <line x1="26" y1="120" x2="774" y2="120" stroke="#D5C1A5" stroke-width="1" opacity="0.7"/>
+  <line x1="26" y1="880" x2="774" y2="880" stroke="#D5C1A5" stroke-width="1" opacity="0.7"/>
+  <g text-anchor="middle" font-family="Tajawal, Almarai, system-ui, sans-serif">
+    <text x="400" y="500" font-size="64" letter-spacing="16" fill="#3C2028">SAMRA</text>
+    <text x="400" y="548" font-size="21" letter-spacing="6" fill="#651F32">WEAR CONFIDENCE</text>
+    <text x="400" y="640" font-size="28" fill="#651F32">صور المنتج قريبًا</text>
+    <text x="400" y="686" font-size="19" fill="#7C7168">بنصوّر كل موديل وننزّله هنا</text>
+  </g>
+</svg>

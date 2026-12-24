@@ -8,6 +8,7 @@
   <% } %>
   <div class="cart-wrap">
     <form method="post" action="/checkout<%= q.utm_source ? '?utm_source=' + encodeURIComponent(q.utm_source) : '' %>">
+      <input type="hidden" name="form_token" value="<%= typeof formToken !== 'undefined' ? formToken : '' %>">
       <div class="order-box">
         <h2 style="font-size:16px;margin-bottom:14px">بيانات التوصيل</h2>
         <div class="field">

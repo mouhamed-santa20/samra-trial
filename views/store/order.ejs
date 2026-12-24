@@ -6,7 +6,7 @@
     <p class="muted" style="margin-top:6px">رقم الطلب <strong class="num" style="color:var(--ink)"><%= order.order_number %></strong> · <%= fmtDate(order.created_at) %></p>
   </div>
 
-  <% var flow = ['new','confirmed','preparing','shipped','out_for_delivery','delivered']; var idx = flow.indexOf(order.status); %>
+  <% var flow = ['new','confirmed','preparing','shipped','delivered']; var idx = flow.indexOf(order.status); %>
   <% if (idx >= 0) { %>
   <div class="steps">
     <% flow.forEach(function(st, i){ %><div class="step <%= i <= idx ? 'on' : '' %>"><%= STATUS[st].ar %></div><% }); %>
@@ -14,6 +14,16 @@
   <% } else { %>
   <div class="alert alert--err" style="margin:12px 0">حالة الطلب: <strong><%= STATUS[order.status].ar %></strong><% if (order.cancel_reason) { %> — <%= order.cancel_reason %><% } %></div>
   <% } %>
+
+  <div class="order-box" id="waBox">
+    <h2 style="font-size:15px;margin-bottom:8px">ابعت الطلب على واتساب</h2>
+    <p class="muted" style="font-size:12.5px;margin-bottom:10px">طلبك محفوظ عندنا برقم <strong class="num" style="color:var(--ink)"><%= order.order_number %></strong>. لو قفلت واتساب قبل ما تبعت الرسالة، ارجع للصفحة دي في أي وقت وابعت الطلب تاني.</p>
+    <a class="btn btn--wide" id="waSend" href="<%= waUrl %>" target="_blank" rel="noopener">افتح واتساب وابعت الطلب</a>
+    <details style="margin-top:10px">
+      <summary style="font-size:12px;color:var(--ink-3)">شوف نص الرسالة</summary>
+      <pre style="white-space:pre-wrap;font-size:11.5px;line-height:1.9;background:var(--paper-2);border:1px solid var(--line);padding:10px;margin-top:8px;font-family:inherit"><%= waText %></pre>
+    </details>
+  </div>
 
   <div class="order-box">
     <h2 style="font-size:15px;margin-bottom:10px">التوصيل</h2>
@@ -64,7 +74,7 @@
       <% } %>
 
       <a class="btn btn--ghost btn--sm" style="margin-top:10px" target="_blank" rel="noopener"
-         href="https://wa.me/<%= s.whatsapp || '' %>?text=<%= encodeURIComponent('تحويل طلب ' + order.order_number + ' بمبلغ ' + money(order.total)) %>">أو ابعت الإيصال على واتساب</a>
+         href="https://wa.me/<%= s.whatsapp || '201015373674' %>?text=<%= encodeURIComponent('تحويل طلب ' + order.order_number + ' بمبلغ ' + money(order.total)) %>">أو ابعت الإيصال على واتساب</a>
     </div>
   </div>
   <% } %>
@@ -103,7 +113,22 @@
 
   <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:40px">
     <a class="btn btn--ghost" href="/new">متابعة التسوق</a>
-    <a class="btn btn--ghost" href="https://wa.me/<%= s.whatsapp || '' %>?text=<%= encodeURIComponent('استفسار عن الطلب ' + order.order_number) %>" target="_blank" rel="noopener">تواصل على واتساب</a>
+    <a class="btn btn--ghost" href="https://wa.me/<%= s.whatsapp || '201015373674' %>?text=<%= encodeURIComponent('استفسار عن الطلب ' + order.order_number) %>" target="_blank" rel="noopener">تواصل على واتساب</a>
   </div>
 </div>
+<script>
+  (function(){
+    var auto = <%- autoSend ? 'true' : 'false' %>;
+    var link = document.getElementById('waSend');
+    if (auto && link) {
+      var key = 'samra_wa_' + <%- JSON.stringify(order.order_number) %>;
+      try {
+        if (!sessionStorage.getItem(key)) {
+          sessionStorage.setItem(key, '1');
+          window.open(link.href, '_blank');
+        }
+      } catch (e) {}
+    }
+  })();
+</script>
 <%- include('partials/foot') %>

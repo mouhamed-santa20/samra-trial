@@ -13,7 +13,7 @@
         <% sum.lines.forEach(function(l){ %>
           <div class="cart-line">
             <div class="cart-line__media">
-              <% if (l.img) { %><img src="<%= l.img %>" alt="<%= l.name_ar %>"><% } %>
+              <% if (l.img) { %><img src="<%= l.img %>" alt="<%= l.name_ar %>" loading="lazy"><% } %>
             </div>
             <div>
               <a class="cart-line__name" href="/p/<%= l.slug %>"><%= l.name_ar %></a>

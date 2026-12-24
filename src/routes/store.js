@@ -10,6 +10,9 @@ const { db, settingsAll, settingsGet, availableOf } = require('../db');
 const TRIAL = process.env.SAMRA_TRIAL === '1';
 function storeSettings() {
   const s = settingsAll();
+  // contact details come from the owner's environment, never from the published repo
+  if (process.env.SAMRA_WHATSAPP) s.whatsapp = String(process.env.SAMRA_WHATSAPP).replace(/\D/g, '');
+  if (process.env.SAMRA_PHONE) s.phone = String(process.env.SAMRA_PHONE);
   if (TRIAL) {
     s.trial = true;
     s.instapay_handle = '';
@@ -258,10 +261,17 @@ router.post('/cart/governorate', (req, res) => {
 });
 
 /* ---------- checkout ---------- */
+const usedCheckoutTokens = new Map();
+function checkoutToken(res, req) {
+  const t = crypto.randomBytes(12).toString('hex');
+  res.cookie('samra_ck', t, { httpOnly: true, sameSite: 'lax', maxAge: 30 * 60 * 1000 });
+  return t;
+}
 router.get('/checkout', (req, res) => {
   const v = cartView(req, res);
   if (!v.items.length) return res.redirect('/cart');
   res.render('store/checkout', {
+    formToken: checkoutToken(res, req),
     title: 'إتمام الطلب', hideFab: true, ...v, s: storeSettings(),
     govs: checkoutGovs(), areas: govAreas(), utm: res.locals.utm || {},
     trackEvent: { name: 'begin_checkout', params: { currency: 'EGP', value: (v.sum.subtotal - v.sum.discount) / 100, items: v.sum.lines.length } },
@@ -271,6 +281,13 @@ router.get('/checkout', (req, res) => {
 router.post('/checkout', (req, res) => {
   const v = cartView(req, res);
   const s = storeSettings();
+  /* duplicate-order protection: the same rendered checkout form can only create one order */
+  const sentToken = String(req.body.form_token || '');
+  const seen = sentToken ? usedCheckoutTokens.get(sentToken) : null;
+  if (seen && seen.number && Date.now() - seen.at < 30 * 60 * 1000) {
+    return res.redirect(`/order/${seen.number}?t=${seen.access}`);
+  }
+  if (sentToken) usedCheckoutTokens.set(sentToken, { at: Date.now(), number: '', access: '' });
   if (!v.items.length) return res.redirect('/cart');
   const name = str(req.body.customer_name, 120);
   const phone = normalizePhone(req.body.customer_phone);
@@ -330,7 +347,8 @@ router.post('/checkout', (req, res) => {
     const order = db.prepare('SELECT * FROM orders WHERE id = ?').get(orderId);
     // server-side purchase event (no-op until the owner adds a CAPI token)
     capi.sendPurchase(order, items).catch(() => {});
-    res.redirect(`/order/${order.order_number}?t=${token}`);
+    if (sentToken) usedCheckoutTokens.set(sentToken, { at: Date.now(), number: order.order_number, access: token });
+    res.redirect(`/order/${order.order_number}?t=${token}&send=1`);
   } catch (e) {
     const msg = e.code === 'STOCK' ? 'أحد المقاسات نفد من المخزون أثناء إتمام الطلب. راجع السلة.' : 'حصل خطأ في إنشاء الطلب، جرّب تاني.';
     res.status(409).render('store/checkout', {
@@ -340,6 +358,40 @@ router.post('/checkout', (req, res) => {
   }
 });
 
+
+/* ---------- whatsapp order message (owner's exact layout) ---------- */
+function waOrderMessage(order, items, s) {
+  const line = (k, v) => `${k}: ${v === null || v === undefined ? '' : v}`;
+  const out = [
+    'طلب جديد من متجر SAMRA',
+    '',
+    line('رقم الطلب', order.order_number),
+    line('اسم العميل', order.customer_name),
+    line('رقم الهاتف', order.customer_phone),
+    line('المحافظة', order.governorate_name || ''),
+    line('المنطقة', order.city || ''),
+    line('العنوان', order.address || ''),
+    '',
+  ];
+  items.forEach((it) => {
+    out.push(line('المنتج', it.product_name));
+    out.push(line('اللون', it.color_name || ''));
+    out.push(line('المقاس', it.size_name || ''));
+    out.push(line('الكمية', it.qty));
+    out.push(line('سعر المنتج', money(it.unit_price)));
+    out.push('');
+  });
+  out.push(line('الشحن', order.shipping_total ? money(order.shipping_total) : 'مجاني'));
+  out.push(line('الإجمالي النهائي', money(order.total)));
+  out.push('');
+  out.push('يرجى تأكيد الطلب.');
+  return out.join('\n');
+}
+function waUrlFor(text, s) {
+  const num = String(s.whatsapp || '').replace(/\D/g, '');
+  return 'https://wa.me/' + num + '?text=' + encodeURIComponent(text);
+}
+
 /* ---------- order confirmation + tracking ---------- */
 router.get('/order/:number', (req, res) => {
   const order = db.prepare('SELECT * FROM orders WHERE order_number = ?').get(req.params.number);
@@ -347,14 +399,22 @@ router.get('/order/:number', (req, res) => {
   if (req.query.t !== order.access_token) {
     return res.redirect('/track?err=' + encodeURIComponent('من فضلك أدخل رقم الهاتف لتأكيد الطلب'));
   }
-  const items = db.prepare('SELECT * FROM order_items WHERE order_id = ?').all(order.id);
+  const items = db.prepare(`SELECT oi.*, c.name_ar AS color_name, sz.name AS size_name
+      FROM order_items oi
+      LEFT JOIN product_variants v ON v.id = oi.variant_id
+      LEFT JOIN colors c ON c.id = v.color_id
+      LEFT JOIN sizes sz ON sz.id = v.size_id
+      WHERE oi.order_id = ? ORDER BY oi.id`).all(order.id);
   const history = db.prepare('SELECT * FROM order_status_history WHERE order_id = ? ORDER BY id').all(order.id);
   if (order.governorate_id) {
     const g = db.prepare('SELECT delivery_days_min, delivery_days_max FROM governorates WHERE id = ?').get(order.governorate_id);
     if (g && g.delivery_days_max) order.gov_days = g.delivery_days_min + '–' + g.delivery_days_max + ' أيام عمل';
   }
+  const s = storeSettings();
+  const waText = waOrderMessage(order, items, s);
   res.render('store/order', {
-    title: `طلب ${order.order_number}`, hideFab: true, order, items, history, s: storeSettings(),
+    title: `طلب ${order.order_number}`, hideFab: true, order, items, history, s,
+    waUrl: waUrlFor(waText, s), waText, autoSend: req.query.send === '1',
     count: cartCount(getOrCreateCart(req, res)),
     trackEvent: { name: 'purchase', params: { transaction_id: order.order_number, currency: 'EGP', value: order.total / 100, shipping: order.shipping_total / 100, items: items.length } },
   });
@@ -434,10 +494,20 @@ function page(slug) {
   return p;
 }
 
+function renderPageBody(html, s) {
+  const wa = String(s.whatsapp || '').replace(/\D/g, '');
+  return String(html || '')
+    .replace(/\{\{whatsapp\}\}/g, wa ? ('https://wa.me/' + wa) : '/pages/contact')
+    .replace(/\{\{phone\}\}/g, s.phone || '')
+    .replace(/\{\{facebook\}\}/g, s.facebook || '')
+    .replace(/\{\{instagram\}\}/g, s.instagram || '');
+}
 router.get('/pages/:slug', (req, res) => {
   const p = page(req.params.slug);
   if (!p) return res.status(404).render('store/404', { title: 'الصفحة غير موجودة', count: cartCount(getOrCreateCart(req, res)) });
-  res.render('store/page', { title: p.title_ar, p, s: storeSettings(), count: cartCount(getOrCreateCart(req, res)) });
+  const ps = storeSettings();
+  p.body_html = renderPageBody(p.body_html, ps);
+  res.render('store/page', { title: p.title_ar, p, s: ps, count: cartCount(getOrCreateCart(req, res)) });
 });
 
 /* ---------- seo ---------- */

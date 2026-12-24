@@ -34,8 +34,8 @@ const sizes = db.prepare('SELECT * FROM sizes ORDER BY sort_order').all();
 const sizeIds = Object.fromEntries(sizes.map(s => [s.name, s.id]));
 
 const PRODUCTS = [
-  { name: 'بليزر كتان', en: 'Linen Blazer', sku: 'SM-BZ-001', cat: 'جاكيتات', price: 225000, compare: 275000, cost: 135000,
-    img: 'blazer-902521b6-m.webp', desc: 'بليزر كتان بياقة كلاسيك وزراير، تفصيل مريح للاستخدام اليومي.',
+  { name: 'بليزر قطن', en: 'Cotton Blazer', sku: 'SM-BZ-001', cat: 'جاكيتات', price: 225000, compare: 275000, cost: 135000,
+    img: 'blazer-902521b6-m.webp', desc: 'بليزر قطن بياقة كلاسيك وزراير، تفصيل مريح للاستخدام اليومي.',
     colors: ['كحلي', 'رمادي'], sizes: ['M', 'L', 'XL'], stock: 4 },
   { name: 'جاكيت كشمير', en: 'Cashmere Jacket', sku: 'SM-JK-002', cat: 'جاكيتات', price: 250000, compare: null, cost: 150000,
     img: 'cashmere-12081e43-m.webp', desc: 'جاكيت كشمير بياقة وسحاب كامل، خامة دافية وخفيفة.',
@@ -46,8 +46,8 @@ const PRODUCTS = [
   { name: 'بلوفر تريكو وافل', en: 'Waffle Knit Polo', sku: 'SM-PL-004', cat: 'بولو شيرت', price: 185000, compare: null, cost: 110000,
     img: 'polo-waffle-26c4a6b1-m.webp', desc: 'بلوفر تريكو بياقة بولو وتلات أزرار، قماش وافل.',
     colors: ['أسود', 'بيج'], sizes: ['M', 'L', 'XL'], stock: 6 },
-  { name: 'بليزر كتان فاتح', en: 'Light Linen Blazer', sku: 'SM-BZ-005', cat: 'جاكيتات', price: 210000, compare: null, cost: 128000,
-    img: 'blazer-a2869b56-m.webp', desc: 'بليزر كتان بلون فاتح، مناسب للصيف والمناسبات.',
+  { name: 'بليزر قطن فاتح', en: 'Light Cotton Blazer', sku: 'SM-BZ-005', cat: 'جاكيتات', price: 210000, compare: null, cost: 128000,
+    img: 'blazer-a2869b56-m.webp', desc: 'بليزر قطن بلون فاتح، مناسب للصيف والمناسبات.',
     colors: ['بيج'], sizes: ['L', 'XL'], stock: 2 },
   { name: 'هودي سمرة الأساسي', en: 'SAMRA Core Hoodie', sku: 'SM-HD-006', cat: 'هودي', price: 145000, compare: 165000, cost: 85000,
     img: 'cashmere-618ad126-m.webp', desc: 'هودي قطني ثقيل بشعار سمرة، قصّة واسعة.',

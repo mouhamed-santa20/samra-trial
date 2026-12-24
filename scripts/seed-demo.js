@@ -60,7 +60,7 @@ for (const p of PRODUCTS) {
   const info = db.prepare(`INSERT INTO products (sku, slug, name_ar, name_en, short_desc, description, material, care, origin_country,
       category_id, price, compare_price, cost_price, is_active, is_featured, is_new, seo_title, seo_description)
     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,?,?)`).run(
-    p.sku, slug, p.name, p.en, p.desc, p.desc, 'قطن / كتان', 'غسيل جاف أو يدوي بماء بارد', 'مصر',
+    p.sku, slug, p.name, p.en, p.desc, p.desc, &&null, null, null || PLACEHOLDER,
     catIds[p.cat] || null, p.price, p.compare, p.cost, Math.random() > 0.6 ? 1 : 0, Math.random() > 0.5 ? 1 : 0,
     `${p.name} · سمرة`, p.desc);
   const pid = Number(info.lastInsertRowid);

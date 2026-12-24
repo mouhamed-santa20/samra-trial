@@ -97,19 +97,25 @@
           </div>
         </details>
         <% } %>
-        <details class="acc"><summary>جدول المقاسات</summary>
+        <details class="acc"><summary>المقاسات</summary>
           <div class="acc__body">
+            <%
+              var ORDER = ['M','L','XL','2XL','3XL'];
+              var sizeSet = [];
+              (colors || []).forEach(function(c){ (c.sizes || []).forEach(function(sz){ if (sz.size && sizeSet.indexOf(sz.size) < 0) sizeSet.push(sz.size); }); });
+              sizeSet.sort(function(a,b){ return ORDER.indexOf(a) - ORDER.indexOf(b); });
+            %>
+            <% if (sizeSet.length) { %>
             <table class="size-table">
               <thead><tr><th>المقاس</th><th>الصدر (سم)</th><th>الطول (سم)</th></tr></thead>
               <tbody>
-                <tr><td>M</td><td>94–98</td><td>68</td></tr>
-                <tr><td>L</td><td>100–104</td><td>70</td></tr>
-                <tr><td>XL</td><td>106–110</td><td>72</td></tr>
-                <tr><td>2XL</td><td>112–116</td><td>74</td></tr>
-                <tr><td>3XL</td><td>118–122</td><td>76</td></tr>
+                <% sizeSet.forEach(function(sz){ %><tr><td><%= sz %></td><td>—</td><td>—</td></tr><% }); %>
               </tbody>
             </table>
-            <div style="font-size:11.5px;color:var(--ink-3)">لو بين مقاسين، خد الأكبر للقصّات الواسعة.</div>
+            <% } %>
+            <div style="font-size:11.5px;color:var(--ink-3);margin-bottom:8px">القياسات الحقيقية بتتسجل بالسنتيمتر بعد قياس القطعة، ومفيش أرقام تقديرية.</div>
+            <a class="btn btn--ghost btn--sm" href="/pages/size-guide">دليل المقاسات كامل</a>
+            <a class="btn btn--ghost btn--sm" href="https://wa.me/<%= s.whatsapp || '' %>?text=<%= encodeURIComponent('استفسار عن مقاسات ' + p.name_ar) %>" target="_blank" rel="noopener">اسأل عن المقاس على واتساب</a>
           </div>
         </details>
         <details class="acc"><summary>الشحن والاسترجاع</summary>

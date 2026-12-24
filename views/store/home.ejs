@@ -38,7 +38,7 @@
   </div>
 </section>
 
-<% if (bestSellers.length) { %>
+<% if (bestSellers.length && !(s && s.trial)) { %>
 <section class="section wrap">
   <div class="section__head"><h2>الأكثر مبيعًا</h2><a href="/best">الكل</a></div>
   <div class="grid-products">

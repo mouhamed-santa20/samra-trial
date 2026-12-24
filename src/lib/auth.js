@@ -88,7 +88,7 @@ function verifyCsrf(req, res, next) {
   if (req.method !== 'POST') return next();
   const cookies = parseCookies(req.headers.cookie);
   const body = req.body || {};
-  const sent = body._csrf || req.headers['x-csrf-token'];
+  const sent = body._csrf || req.headers['x-csrf-token'] || req.query._csrf;
   if (!sent || sent !== cookies[CSRF_COOKIE]) {
     return res.status(400).render('error', { user: currentUser(req), title: 'طلب غير صالح', message: 'انتهت صلاحية الصفحة، ارجع وحاول تاني.' });
   }

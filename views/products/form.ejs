@@ -227,7 +227,7 @@
           <% images.forEach(function(img){ %>
             <div>
               <img src="<%= img.path %>" alt="" style="width:100%;aspect-ratio:4/5;object-fit:cover;border:1px solid var(--line);border-radius:2px">
-              <form method="post" action="/admin/products/<%= product.id %>/images/<%= img.id %>/delete" style="margin-top:4px">
+              <form method="post" action="/admin/products/<%= product.id %>/images/<%= img.id %>/delete?_csrf=<%= encodeURIComponent(csrf) %>" style="margin-top:4px">
                 <input type="hidden" name="_csrf" value="<%= csrf %>">
                 <button class="btn btn--danger btn--sm btn--block">حذف</button>
               </form>
@@ -235,7 +235,7 @@
           <% }); %>
         </div>
         <% } %>
-        <form method="post" action="/admin/products/<%= product.id %>/images" enctype="multipart/form-data">
+        <form method="post" action="/admin/products/<%= product.id %>/images?_csrf=<%= encodeURIComponent(csrf) %>" enctype="multipart/form-data">
           <input type="hidden" name="_csrf" value="<%= csrf %>">
           <div class="field">
             <label class="label">أضف صور (JPG/PNG، بتتحول WebP تلقائيًا)</label>

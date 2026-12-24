@@ -23,6 +23,8 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
+html{overflow-x:clip}
+body{overflow-x:clip}
 body{background:var(--paper);color:var(--ink);font-family:var(--text);font-size:14px;line-height:1.75;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 img{display:block;max-width:100%}

@@ -55,7 +55,7 @@ function productBySlug(slug) {
   const colors = [];
   for (const v of variants) {
     let c = colors.find(x => x.name === v.color);
-    if (!c) { c = { name: v.color || 'اللون الأساسي', hex: v.hex, sizes: [] }; colors.push(c); }
+    if (!c) { c = { id: v.color_id, name: v.color || 'اللون الأساسي', hex: v.hex, sizes: [] }; colors.push(c); }
     c.sizes.push({ id: v.id, size: v.size, available: v.stock_qty - v.reserved_qty, price: v.price_override || p.price });
   }
   const reviews = db.prepare("SELECT * FROM reviews WHERE product_id = ? AND status = 'published' ORDER BY id DESC LIMIT 8").all(p.id);

@@ -31,6 +31,8 @@ function migrate() {
     })();
     console.log('migrated', f);
   }
+  /* per-image colour link (gallery follows the chosen colour) */
+  try { db.exec('ALTER TABLE product_images ADD COLUMN color_id INTEGER REFERENCES colors(id)'); } catch {}
 }
 
 /* ---------- settings ---------- */

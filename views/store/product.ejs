@@ -20,7 +20,7 @@
       <% if (images.length > 1) { %>
       <div class="gallery__thumbs" id="thumbs">
         <% images.forEach(function(img, i){ %>
-          <button type="button" class="<%= i === 0 ? 'on' : '' %>" data-src="<%= img.path %>"><img src="<%= img.path %>" alt="" loading="lazy"></button>
+          <button type="button" class="<%= i === 0 ? 'on' : '' %>" data-src="<%= img.path %>" data-color="<%= img.color_id || '' %>"><img src="<%= img.path %>" alt="" loading="lazy"></button>
         <% }); %>
       </div>
       <% } %>
@@ -46,7 +46,7 @@
           <div class="opt__head"><span class="label">اللون</span><span class="muted" id="colorName" style="font-size:11.5px"><%= colors[0].name %></span></div>
           <div class="colors" id="colorList">
             <% colors.forEach(function(c, i){ %>
-              <button type="button" class="color-btn <%= i === 0 ? 'on' : '' %>" data-i="<%= i %>">
+              <button type="button" class="color-btn <%= i === 0 ? 'on' : '' %>" data-i="<%= i %>" data-color-id="<%= c.id %>">
                 <% if (c.hex) { %><span class="swatch" style="background:<%= c.hex %>"></span><% } %><%= c.name %>
               </button>
             <% }); %>
@@ -213,6 +213,11 @@
       Array.prototype.forEach.call(document.querySelectorAll('.color-btn'), function(x){ x.classList.remove('on'); });
       btn.classList.add('on');
       ci = parseInt(btn.getAttribute('data-i'), 10) || 0;
+      var cid = btn.getAttribute('data-color-id');
+      if (cid) {
+        var t = document.querySelector('#thumbs [data-color="' + cid + '"]');
+        if (t) { t.click(); }
+      }
       renderSizes();
     };
   });

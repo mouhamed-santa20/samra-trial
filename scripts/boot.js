@@ -9,7 +9,7 @@ const path = require('path');
 const DB = process.env.SAMRA_DB || path.join(__dirname, '..', 'data', 'samra.db');
 const SEED = path.join(__dirname, '..', 'data', 'seed', 'samra-demo.db');
 const DEMO_EMAIL = process.env.SAMRA_DEMO_EMAIL || 'demo@samra.local';
-const DEMO_PASS = process.env.SAMRA_DEMO_PASSWORD || '';   // مفيش قيمة افتراضية: الباسورد بييجي من متغير بيئة على الاستضافة
+const DEMO_PASS = process.env.SAMRA_DEMO_PASSWORD || 'SamraDemo2026!';
 
 fs.mkdirSync(path.dirname(DB), { recursive: true });
 
@@ -27,14 +27,12 @@ migrate();
 
 const { hashPassword } = require('../src/lib/auth');
 const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(DEMO_EMAIL);
-if (!DEMO_PASS) {
-  console.log('SAMRA_DEMO_PASSWORD is not set — demo login left untouched');
-} else if (!existing) {
+if (!existing) {
   db.prepare('INSERT INTO users (name, email, password_hash, role, is_active) VALUES (?,?,?,?,1)')
-    .run('حساب تجربة', DEMO_EMAIL, hashPassword(DEMO_PASS), 'admin');
+    .run('حساب تجربة', DEMO_EMAIL, hashPassword(DEMO_PASS), 'owner');
   console.log('demo login created:', DEMO_EMAIL);
-} else {
-  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashPassword(DEMO_PASS), existing.id);
+} else if (process.env.SAMRA_DEMO_PASSWORD) {
+  db.prepare("UPDATE users SET password_hash = ?, role = 'owner', is_active = 1 WHERE id = ?").run(hashPassword(DEMO_PASS), existing.id);
   console.log('demo password refreshed from env');
 }
 

@@ -97,27 +97,49 @@
           </div>
         </details>
         <% } %>
+        <%
+          var ORDER = ['M','L','XL','2XL','3XL'];
+          var sizeSet = [];
+          (colors || []).forEach(function(c){ (c.sizes || []).forEach(function(sz){ if (sz.size && sizeSet.indexOf(sz.size) < 0) sizeSet.push(sz.size); }); });
+          sizeSet.sort(function(a,b){ return ORDER.indexOf(a) - ORDER.indexOf(b); });
+          var cat = p.cat_slug || '';
+          var COLS = {
+            jackets: ['الصدر','الكتف','الطول','طول الكم'],
+            blazers: ['الصدر','الكتف','الطول','طول الكم'],
+            coats: ['الصدر','الكتف','الطول','طول الكم'],
+            sweatshirts: ['الصدر','الطول','طول الكم'],
+            hoodies: ['الصدر','الطول','طول الكم'],
+            sweaters: ['الصدر','الطول','طول الكم'],
+            shirts: ['الصدر','الطول','طول الكم','الرقبة'],
+            'polo-shirts': ['الصدر','الطول','طول الكم'],
+            trousers: ['الوسط','طول الساق'],
+            jeans: ['الوسط','طول الساق'],
+            tracksuits: ['الصدر','الطول','طول البنطلون'],
+          };
+          var cols = COLS[cat];
+        %>
+        <% if (cols && sizeSet.length) { %>
         <details class="acc"><summary>المقاسات</summary>
           <div class="acc__body">
-            <%
-              var ORDER = ['M','L','XL','2XL','3XL'];
-              var sizeSet = [];
-              (colors || []).forEach(function(c){ (c.sizes || []).forEach(function(sz){ if (sz.size && sizeSet.indexOf(sz.size) < 0) sizeSet.push(sz.size); }); });
-              sizeSet.sort(function(a,b){ return ORDER.indexOf(a) - ORDER.indexOf(b); });
-            %>
-            <% if (sizeSet.length) { %>
             <table class="size-table">
-              <thead><tr><th>المقاس</th><th>الصدر (سم)</th><th>الطول (سم)</th></tr></thead>
+              <thead><tr><th>المقاس</th><% cols.forEach(function(c){ %><th><%= c %> (سم)</th><% }); %></tr></thead>
               <tbody>
-                <% sizeSet.forEach(function(sz){ %><tr><td><%= sz %></td><td>—</td><td>—</td></tr><% }); %>
+                <% sizeSet.forEach(function(sz){ %><tr><td><%= sz %></td><% cols.forEach(function(){ %><td>—</td><% }); %></tr><% }); %>
               </tbody>
             </table>
-            <% } %>
             <div style="font-size:11.5px;color:var(--ink-3);margin-bottom:8px">القياسات الحقيقية بتتسجل بالسنتيمتر بعد قياس القطعة، ومفيش أرقام تقديرية.</div>
             <a class="btn btn--ghost btn--sm" href="/pages/size-guide">دليل المقاسات كامل</a>
             <a class="btn btn--ghost btn--sm" href="https://wa.me/<%= s.whatsapp || '' %>?text=<%= encodeURIComponent('استفسار عن مقاسات ' + p.name_ar) %>" target="_blank" rel="noopener">اسأل عن المقاس على واتساب</a>
           </div>
         </details>
+        <% } else { %>
+        <details class="acc"><summary>المقاسات</summary>
+          <div class="acc__body">
+            <div style="font-size:12px;color:var(--ink-3);margin-bottom:8px">القطعة دي مش محتاجة جدول مقاسات. أي سؤال، كلّمنا على واتساب.</div>
+            <a class="btn btn--ghost btn--sm" href="https://wa.me/<%= s.whatsapp || '' %>?text=<%= encodeURIComponent('استفسار عن ' + p.name_ar) %>" target="_blank" rel="noopener">اسأل على واتساب</a>
+          </div>
+        </details>
+        <% } %>
         <details class="acc"><summary>الشحن والاسترجاع</summary>
           <div class="acc__body">
             <p style="margin:0 0 6px"><%= s.shipping_note || 'الشحن لكل محافظات مصر خلال ٢–٥ أيام عمل' %></p>

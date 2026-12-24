@@ -6,6 +6,7 @@
 <div class="page-head">
   <div>
     <h1 class="page-title">طلب <span class="mono"><%= order.order_number %></span></h1>
+<% if (process.env.SAMRA_TRIAL === '1') { %><div style="margin:-6px 0 14px"><span class="badge" style="background:#f6ecda;color:#9a6415">طلب على نسخة تجربة — بيانات تجربة، مش طلب حقيقي</span></div><% } %>
     <div class="page-sub">
       <span class="badge badge--<%= STATUS[order.status].cls %>"><%= STATUS[order.status].ar %></span>
       · <%= fmtDate(order.created_at) %> · <%= order.source === 'web' ? 'من الموقع' : order.source %>

@@ -10,6 +10,7 @@
 <meta property="og:title" content="<%= title %> · <%= s.store_name_en || 'SAMRA' %>">
 <meta property="og:site_name" content="SAMRA">
 <meta property="og:type" content="website">
+<link rel="canonical" href="<%= (s.site_url || '') + (typeof path !== 'undefined' ? path : '/') %>">
 <link rel="icon" href="/img/mark-s.png">
 <link rel="apple-touch-icon" href="/img/mark-s.png">
 <link rel="stylesheet" href="/css/store.css?v=<%= (process.env.RENDER_GIT_COMMIT || 'dev').slice(0,7) %>">

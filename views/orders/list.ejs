@@ -44,7 +44,7 @@
         <tbody>
         <% rows.forEach(function(o){ %>
           <tr>
-            <td><a class="mono" href="/admin/orders/<%= o.id %>"><%= o.order_number %></a></td>
+            <td><a class="mono" href="/admin/orders/<%= o.id %>"><%= o.order_number %></a><% if (typeof settings !== 'undefined' && settings && process.env.SAMRA_TRIAL === '1') { %> <span class="badge" style="background:#f6ecda;color:#9a6415">تجربة</span><% } %></td>
             <td><div class="t-title"><%= o.customer_name %></div><div class="t-sub num" dir="ltr"><%= o.customer_phone %></div></td>
             <td class="t-sub"><%= o.governorate_name || '—' %></td>
             <td class="num t-sub"><%= o.items %></td>

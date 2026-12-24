@@ -12,6 +12,7 @@
         <h4>تسوق</h4>
         <ul>
           <li><a href="/new">وصل حديثًا</a></li>
+          <% (typeof navCats !== 'undefined' ? navCats : []).forEach(function(c){ %><li><a href="/c/<%= c.slug %>"><%= c.name_ar %></a></li><% }); %>
           <li><a href="/best">الأكثر مبيعًا</a></li>
           <li><a href="/offers">العروض</a></li>
           <li><a href="/pages/size-guide">دليل المقاسات</a></li>

@@ -14,7 +14,7 @@ const page = await browser.newPage();
 page.on('response', r => { if (r.request().method() === 'POST') console.log('POST', r.url(), r.status()); });
 await page.goto(BASE + '/admin/login', { waitUntil: 'networkidle0' });
 await page.type('#email', 'owner@samra.local');
-await page.type('#password', process.env.SAMRA_DEV_PASSWORD || '');
+await page.type('#password', process.env.E2E_ADMIN_PASSWORD || '');
 await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), page.click('button[type=submit]')]);
 console.log('after login', page.url());
 await page.goto(BASE + '/admin/coupons/new', { waitUntil: 'networkidle0' });

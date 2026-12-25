@@ -33,9 +33,9 @@ if (db.prepare('SELECT COUNT(*) n FROM sizes').get().n === 0) {
 
 const defaults = {
   store_name_ar: 'سمرة', store_name_en: 'SAMRA', tagline: 'هدوم. تدوم.',
-  phone: '+201000000000', whatsapp: '201000000000', email: '',
+  phone: '+201015373674', whatsapp: '201015373674', email: '',
   address: 'الخانكة — القليوبية',
-  facebook: 'https://www.facebook.com/samracenter',
+  facebook: 'https://www.facebook.com/samracenter01015373674',
   instagram: 'https://www.instagram.com/samra.official.eg/',
   tiktok: 'https://www.tiktok.com/@samra5854',
   telegram: 'https://t.me/SAMRA_EGYPT',
@@ -73,8 +73,8 @@ const PAGES = [
   ['about', 'عن سمرة', `<div class="story">${STORY.map(p => `<p>${p}</p>`).join('')}</div>
 <p>سمرة شركة ملابس أسسها الحاج اسماعيل عبده اسماعيل ابوجبل سنة 1995، وفضلت شغل عيلة في تجارة الملابس بجودة عالية وسعر مناسب.</p>
 <p>نؤمن أن الأناقة مش مجرد مظهر.. لكنها اختيار يعكس شخصيتك وثقتك بنفسك. أهلاً بيك في سمرة، وجهتك لاكتشاف أحدث موديلات الملابس الرجالي وأحدث الإصدارات والعروض. الشحن لجميع محافظات مصر. المكان: مركز الخانكة، القليوبية.</p>`],
-  ['contact', 'اتصل بنا', `<p>واتساب واتصال: <a href="tel:+201000000000" dir="ltr">+20 100 000 0000</a></p>
-<p>فيسبوك: <a href="https://www.facebook.com/samracenter" target="_blank" rel="noopener">samracenter</a> · إنستجرام: <a href="https://www.instagram.com/samra.official.eg/" target="_blank" rel="noopener">samra.official.eg</a></p>
+  ['contact', 'اتصل بنا', `<p>واتساب واتصال: <a href="tel:+201015373674" dir="ltr">+20 101 537 3674</a></p>
+<p>فيسبوك: <a href="https://www.facebook.com/samracenter01015373674" target="_blank" rel="noopener">samracenter</a> · إنستجرام: <a href="https://www.instagram.com/samra.official.eg/" target="_blank" rel="noopener">samra.official.eg</a></p>
 <p>المكان: مركز الخانكة — القليوبية.</p>`],
   ['shipping', 'سياسة الشحن والتوصيل', `<p>بنشحن لكل محافظات مصر. مدة التوصيل من ٢ لـ ٥ أيام عمل حسب المحافظة، وتكلفة الشحن بتظهر بوضوح قبل تأكيد الطلب.</p><p>لو طلبك فوق الحد المعلن، الشحن مجاني.</p>`],
   ['returns', 'سياسة الاستبدال والاسترجاع', `<p>الاستبدال أو الاسترجاع خلال ١٤ يوم من الاستلام، بشرط إن القطعة ما اتستخدمتش وبتيكتها الأصلية موجودة.</p><p>للتواصل بخصوص استبدال أو مرتجع، كلّمنا على واتساب ورقم الطلب معاك.</p>`],

@@ -1,0 +1,27 @@
+import puppeteer from 'puppeteer-core';
+import fs from 'fs';
+const OUT='/downloads/samra-lorbiana';
+fs.rmSync(OUT,{recursive:true,force:true}); fs.mkdirSync(OUT,{recursive:true});
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage']});
+const p=await b.newPage();
+await p.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const go=async u=>{await p.goto(u,{waitUntil:'domcontentloaded',timeout:45000}); await wait(1800);};
+await go('https://samra-trial.onrender.com/');
+await p.screenshot({path:`${OUT}/01-home-hero.png`});
+await go('https://samra-trial.onrender.com/p/lorbiana-jacket');
+await p.screenshot({path:`${OUT}/02-product-top.png`});
+await p.evaluate(()=>window.scrollTo(0,900)); await wait(700);
+await p.screenshot({path:`${OUT}/03-product-gallery.png`});
+// choose the black colour, gallery should follow
+await p.evaluate(()=>{const bs=document.querySelectorAll('.color-btn'); if(bs[1]) bs[1].click();});
+await wait(900);
+await p.screenshot({path:`${OUT}/04-product-black.png`});
+await p.evaluate(()=>{const btn=document.querySelector('.size-btn:not([disabled])'); if(btn) btn.click();});
+await wait(400);
+await p.evaluate(()=>{document.getElementById('addBtn').click();});
+await wait(2500);
+await go('https://samra-trial.onrender.com/checkout');
+await p.screenshot({path:`${OUT}/05-checkout.png`});
+await b.close();
+console.log('done');

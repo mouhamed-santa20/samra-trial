@@ -1,3 +1,4 @@
+// يقرا كلمات المرور من متغيرات البيئة: E2E_ADMIN_PASSWORD / E2E_NEW_USER_PASSWORD
 import puppeteer from 'puppeteer-core';
 import { createRequire } from 'module';
 import { spawn } from 'child_process';
@@ -57,7 +58,7 @@ await page.setViewport({ width: 1440, height: 950 });
 // ---------- login ----------
 await page.goto(BASE + '/admin/login', { waitUntil: 'networkidle0' });
 await page.type('#email', 'owner@samra.local');
-await page.type('#password', process.env.SAMRA_DEV_PASSWORD || '');
+await page.type('#password', process.env.E2E_ADMIN_PASSWORD || '');
 await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), page.click('button[type=submit]')]);
 check('تسجيل الدخول', page.url().endsWith('/admin'), page.url());
 
@@ -259,14 +260,14 @@ if (!existingUser) {
   await page.type('form[action="/admin/users"] input[name=name]', 'موظف محتوى');
   await page.type('form[action="/admin/users"] input[name=email]', 'content@samra.local');
   await page.select('form[action="/admin/users"] select[name=role]', 'content');
-  await page.type('form[action="/admin/users"] input[name=password]', 'Content2027!');
+  await page.type('form[action="/admin/users"] input[name=password]', process.env.E2E_NEW_USER_PASSWORD || '');
   await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), page.click('form[action="/admin/users"] button.btn--block')]);
 }
 const ctx = await browser.createBrowserContext();
 const page2 = await ctx.newPage();
 await page2.goto(BASE + '/admin/login', { waitUntil: 'networkidle0' });
 await page2.type('#email', 'content@samra.local');
-await page2.type('#password', 'Content2027!');
+await page2.type('#password', process.env.E2E_NEW_USER_PASSWORD || '');
 await Promise.all([page2.waitForNavigation({ waitUntil: 'networkidle0' }).catch(() => null), page2.click('button[type=submit]')]);
 const resp = await page2.goto(BASE + '/admin/orders', { waitUntil: 'networkidle0' });
 const body2 = await page2.evaluate(() => document.body.innerText);

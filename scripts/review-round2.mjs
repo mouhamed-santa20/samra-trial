@@ -106,7 +106,7 @@ const ipOrder = (await page.evaluate(() => document.body.innerText)).match(/SM-\
 await page.setViewport({ width: 1280, height: 900, deviceScaleFactor: 1 });
 await page.goto(BASE + '/admin/login', { waitUntil: 'networkidle0' });
 await page.type('#email', 'owner@samra.local');
-await page.type('#password', process.env.SAMRA_DEV_PASSWORD || '');
+await page.type('#password', process.env.E2E_ADMIN_PASSWORD || '');
 await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), page.click('button[type=submit]')]);
 
 await page.goto(BASE + '/admin', { waitUntil: 'networkidle0' });

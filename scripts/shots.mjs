@@ -26,7 +26,7 @@ async function shot(name, opts = {}) {
 await page.goto(BASE + '/admin/login', { waitUntil: 'networkidle0' });
 await shot('01-login', { full: false });
 await page.type('#email', 'owner@samra.local');
-await page.type('#password', process.env.SAMRA_DEV_PASSWORD || '');
+await page.type('#password', process.env.E2E_ADMIN_PASSWORD || '');
 await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), page.click('button[type=submit]')]);
 await shot('02-dashboard');
 

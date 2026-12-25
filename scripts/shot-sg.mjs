@@ -1,0 +1,17 @@
+import puppeteer from 'puppeteer-core';
+import fs from 'fs';
+const OUT='/downloads/samra-sizeguide';
+fs.rmSync(OUT,{recursive:true,force:true}); fs.mkdirSync(OUT,{recursive:true});
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage']});
+const p=await b.newPage();
+await p.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+await p.goto('https://samra-trial.onrender.com/pages/size-guide',{waitUntil:'domcontentloaded',timeout:45000});
+await wait(1800);
+await p.screenshot({path:`${OUT}/01-size-guide-top.png`});
+await p.evaluate(()=>window.scrollTo(0,780)); await wait(700);
+await p.screenshot({path:`${OUT}/02-size-guide-tables.png`});
+await p.evaluate(()=>window.scrollTo(0,document.body.scrollHeight-1400)); await wait(700);
+await p.screenshot({path:`${OUT}/03-size-guide-help.png`});
+await b.close();
+console.log('done');

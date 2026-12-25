@@ -6,6 +6,7 @@
   </div>
   <div class="page-head__actions">
     <a class="btn btn--sm" href="/admin/orders/new">+ طلب يدوي</a>
+    <a class="btn btn--sm" href="/admin/orders/export.xlsx?q=<%= q.q || '' %>&status=<%= q.status || '' %>&from=<%= q.from || '' %>&to=<%= q.to || '' %>">تصدير Excel</a>
     <a class="btn btn--ghost btn--sm" href="/admin/orders/export.csv?q=<%= q.q || '' %>&status=<%= q.status || '' %>&from=<%= q.from || '' %>&to=<%= q.to || '' %>">تصدير CSV</a>
   </div>
 </div>

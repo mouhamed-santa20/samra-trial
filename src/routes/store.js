@@ -13,6 +13,10 @@ function storeSettings() {
   // contact details come from the owner's environment, never from the published repo
   if (process.env.SAMRA_WHATSAPP) s.whatsapp = String(process.env.SAMRA_WHATSAPP).replace(/\D/g, '');
   if (process.env.SAMRA_PHONE) s.phone = String(process.env.SAMRA_PHONE);
+  if (process.env.GA4_MEASUREMENT_ID) s.ga4_id = String(process.env.GA4_MEASUREMENT_ID);
+  if (process.env.META_PIXEL_ID) s.meta_pixel_id = String(process.env.META_PIXEL_ID);
+  if (process.env.TIKTOK_PIXEL_ID) s.tiktok_pixel_id = String(process.env.TIKTOK_PIXEL_ID);
+  if (process.env.GSC_VERIFICATION) s.gsc_verification = String(process.env.GSC_VERIFICATION);
   if (TRIAL) {
     s.trial = true;
     s.instapay_handle = '';

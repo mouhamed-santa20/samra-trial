@@ -1,5 +1,6 @@
 const express = require('express');
 const { db, audit } = require('../db');
+const { buildXlsx } = require('../lib/xlsx');
 const { requireArea } = require('../lib/auth');
 const { applyStatusChange, refreshCustomerStats } = require('../lib/orders');
 const { str, int } = require('../lib/validate');
@@ -94,6 +95,22 @@ router.post('/orders/new', requireArea('orders'), (req, res) => {
   if (req.body.mark_confirmed) applyStatusChange(id, 'confirmed', { user: req.user, note: 'تأكيد عند الإنشاء' });
   audit(req.user, 'create', 'order', id, 'طلب يدوي');
   res.redirect('/admin/orders/' + id + '?ok=' + encodeURIComponent('تم إنشاء الطلب'));
+});
+
+router.get('/orders/export.xlsx', requireArea('orders'), (req, res) => {
+  const { w, args } = buildFilters(req.query);
+  const rows = db.prepare(`SELECT o.*, (SELECT GROUP_CONCAT(product_name || ' ×' || qty, ' | ') FROM order_items i WHERE i.order_id = o.id) items
+    FROM orders o WHERE ${w} ORDER BY o.id DESC`).all(...args);
+  const data = [['رقم الطلب', 'التاريخ', 'الحالة', 'العميل', 'الهاتف', 'المحافظة', 'المنطقة', 'العنوان', 'المنتجات', 'الإجمالي', 'الخصم', 'الشحن', 'شركة الشحن', 'رقم التتبع']];
+  for (const o of rows) {
+    data.push([o.order_number, o.created_at, (res.locals.STATUS[o.status] || {}).ar || o.status, o.customer_name, o.customer_phone,
+      o.governorate_name || '', o.city || '', o.address || '', o.items || '', Number((o.total / 100).toFixed(2)),
+      Number((o.discount_total / 100).toFixed(2)), Number((o.shipping_total / 100).toFixed(2)), o.shipping_company || '', o.tracking_number || '']);
+  }
+  const buf = buildXlsx({ sheetName: 'الطلبات', rows: data });
+  res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  res.setHeader('Content-Disposition', `attachment; filename="samra-orders-${res.locals.today}.xlsx"`);
+  res.send(buf);
 });
 
 router.get('/orders/export.csv', requireArea('orders'), (req, res) => {

@@ -171,8 +171,9 @@
         </div>
       </details>
 
-      <a class="btn btn--ghost btn--wide" style="margin-top:14px" target="_blank" rel="noopener"
-         href="https://wa.me/<%= s.whatsapp || '201015373674' %>?text=<%= encodeURIComponent('استفسار عن: ' + p.name_ar) %>">استفسر على واتساب</a>
+      <a class="btn btn--ghost btn--wide" style="margin-top:14px" target="_blank" rel="noopener" id="waOrder"
+         data-wa="<%= s.whatsapp || '' %>" data-name="<%= p.name_ar %>" data-price="<%= money(p.price) %>" data-link="<%= (s.site_url || '') + '/p/' + p.slug %>"
+         href="https://wa.me/<%= s.whatsapp || '' %>?text=<%= encodeURIComponent('استفسار عن: ' + p.name_ar) %>">اطلب عبر واتساب</a>
     </div>
   </div>
 
@@ -230,6 +231,7 @@
         addBtn.disabled = false; buyBtn.disabled = false;
         stockHint.textContent = s.available <= 3 ? ('آخر ' + s.available + ' قطع') : '';
         sizeHint.textContent = '';
+        updateWa();
       };
       sizeList.appendChild(b);
     });
@@ -249,11 +251,31 @@
         if (t) { t.click(); }
       }
       renderSizes();
+      updateWa();
     };
   });
 
-  document.getElementById('qMinus').onclick = function(){ qty.value = Math.max(1, (parseInt(qty.value,10)||1) - 1); };
-  document.getElementById('qPlus').onclick = function(){ var m = parseInt(qty.max,10)||1; qty.value = Math.min(m, (parseInt(qty.value,10)||1) + 1); };
+  var waBtn = document.getElementById('waOrder');
+  function updateWa(){
+    if (!waBtn) return;
+    var c = colors[ci] || {};
+    var sizeName = '';
+    Array.prototype.forEach.call(sizeList.children, function(x){ if (x.classList.contains('on')) sizeName = x.textContent; });
+    var n = parseInt(qty.value, 10) || 1;
+    var lines = ['طلب من متجر SAMRA', ''];
+    lines.push('المنتج: ' + (waBtn.getAttribute('data-name') || ''));
+    lines.push('اللون: ' + (c.name || '—'));
+    lines.push('المقاس: ' + (sizeName || '—'));
+    lines.push('الكمية: ' + n);
+    lines.push('السعر: ' + (waBtn.getAttribute('data-price') || ''));
+    lines.push('الرابط: ' + (waBtn.getAttribute('data-link') || ''));
+    var num = String(waBtn.getAttribute('data-wa') || '').replace(/\D/g, '');
+    waBtn.href = 'https://wa.me/' + num + '?text=' + encodeURIComponent(lines.join('\n'));
+  }
+  updateWa();
+
+  document.getElementById('qMinus').onclick = function(){ qty.value = Math.max(1, (parseInt(qty.value,10)||1) - 1); updateWa(); };
+  document.getElementById('qPlus').onclick = function(){ var m = parseInt(qty.max,10)||1; qty.value = Math.min(m, (parseInt(qty.value,10)||1) + 1); updateWa(); };
 
   var form = document.getElementById('addForm');
   if (form) form.addEventListener('submit', function(){

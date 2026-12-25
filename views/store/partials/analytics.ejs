@@ -34,3 +34,15 @@
 <% } else { %>
 <script>window.SAMRA_TRACK = function(){};</script>
 <% } %>
+
+<script>
+  /* every WhatsApp click is a contact, never a completed sale */
+  document.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('a[href*="wa.me"]') : null;
+    if (!a) return;
+    window.SAMRA_TRACK && window.SAMRA_TRACK('whatsapp_click', {
+      link_url: a.href.split('?')[0],
+      page: location.pathname
+    });
+  }, true);
+</script>

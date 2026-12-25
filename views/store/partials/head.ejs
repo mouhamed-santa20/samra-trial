@@ -17,7 +17,7 @@
 <% if (s.ga4_id) { %><script async src="https://www.googletagmanager.com/gtag/js?id=<%= s.ga4_id %>"></script><% } %>
 </head>
 <body>
-<% if (s.trial) { %><div style="background:#3C2028;color:#F2E8D9;text-align:center;font-size:11.5px;padding:7px 12px;letter-spacing:.02em">نسخة تجربة للمراجعة — بيانات وهمية، والدفع الحقيقي متوقف</div><% } %>
+<% if (s.trial) { %><div style="background:#3C2028;color:#F2E8D9;text-align:center;font-size:11.5px;padding:7px 12px;letter-spacing:.02em">نسخة تجريبية — الأسعار والمنتجات تحت المراجعة</div><% } %>
 <div class="announce"><%= s.shipping_note || 'الشحن لكل محافظات مصر' %></div>
 <header class="site-header">
   <div class="site-header__row">

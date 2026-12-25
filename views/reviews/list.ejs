@@ -6,6 +6,56 @@
   </div>
 </div>
 
+<% if (typeof reviewPending !== 'undefined' && reviewPending.length) { %>
+<div class="card">
+  <div class="card__head"><div class="card__title">طلبات مسلّمة مستنية لينك تقييم (<%= reviewPending.length %>)</div></div>
+  <div class="card__body card__body--flush">
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>الطلب</th><th>العميل</th><th>اتسلّم</th><th></th></tr></thead>
+        <tbody>
+        <% reviewPending.forEach(function(o){ %>
+          <tr>
+            <td><a class="mono" href="/admin/orders/<%= o.id %>" dir="ltr"><%= o.order_number %></a></td>
+            <td class="t-sub"><%= o.customer_name %><div class="num" dir="ltr" style="font-size:11px"><%= o.customer_phone %></div></td>
+            <td class="num t-sub"><%= o.delivered_at ? fmtDate(o.delivered_at) : '—' %></td>
+            <td class="t-right">
+              <form method="post" action="/admin/orders/<%= o.id %>/review-send" style="margin:0">
+                <input type="hidden" name="_csrf" value="<%= csrf %>">
+                <button class="btn btn--sm">ابعت طلب تقييم</button>
+              </form>
+            </td>
+          </tr>
+        <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<% } %>
+
+<% if (typeof perProduct !== 'undefined' && perProduct.length) { %>
+<div class="card">
+  <div class="card__head"><div class="card__title">متوسط التقييم لكل منتج (المنشور)</div></div>
+  <div class="card__body card__body--flush">
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>المنتج</th><th>عدد التقييمات</th><th>المتوسط</th></tr></thead>
+        <tbody>
+        <% perProduct.forEach(function(p){ %>
+          <tr>
+            <td><a class="t-title" href="/p/<%= p.slug %>" target="_blank" rel="noopener"><%= p.name_ar %></a></td>
+            <td class="num"><%= p.n %></td>
+            <td><span class="badge badge--gold"><%= p.avg %> / 5</span></td>
+          </tr>
+        <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<% } %>
+
 <div class="tabs">
   <a href="/admin/reviews?status=pending" class="<%= status === 'pending' ? 'active' : '' %>">بانتظار المراجعة <span class="n"><%= counts.pending %></span></a>
   <a href="/admin/reviews?status=published" class="<%= status === 'published' ? 'active' : '' %>">منشورة <span class="n"><%= counts.published %></span></a>
@@ -24,7 +74,7 @@
         <% rows.forEach(function(r){ %>
           <tr>
             <td><a class="t-title" href="/p/<%= r.slug %>" target="_blank" rel="noopener"><%= r.name_ar %></a></td>
-            <td class="t-sub"><%= r.author_name %><% if (r.customer_phone) { %><div class="num" dir="ltr" style="font-size:11px;color:var(--ink-3)"><%= String(r.customer_phone).replace(/(\d{4})\d{4}(\d{3})/, '$1****$2') %></div><% } %></td>
+            <td class="t-sub"><%= r.author_name %><% if (!r.show_name) { %><div class="t-sub" style="font-size:11px">بينشر كـ «عميل SAMRA»</div><% } %><% if (r.customer_phone) { %><div class="num" dir="ltr" style="font-size:11px;color:var(--ink-3)"><%= String(r.customer_phone).replace(/(\d{4})\d{4}(\d{3})/, '$1****$2') %></div><% } %></td>
             <td>
               <% if (r.order_number) { %>
                 <a class="mono" href="/admin/orders/<%= r.order_id %>" dir="ltr"><%= r.order_number %></a>

@@ -128,6 +128,15 @@ app.use((err, req, res, next) => {
 
 const PORT = process.env.PORT || 3000;
 if (require.main === module) {
-  app.listen(PORT, '0.0.0.0', () => console.log(`SAMRA admin on http://localhost:${PORT}/admin`));
+  
+/* ---------- طلبات التقييم التلقائية: بعد ٢٤ ساعة من التسليم ---------- */
+try {
+  const { queueDueReviewRequests } = require('./lib/reviews');
+  const run = () => { try { const n = queueDueReviewRequests(); if (n) console.log('review requests queued:', n); } catch (e) { console.error('review queue', e.message); } };
+  run();
+  setInterval(run, 15 * 60 * 1000).unref();
+} catch (e) { console.error('review queue init', e.message); }
+
+app.listen(PORT, '0.0.0.0', () => console.log(`SAMRA admin on http://localhost:${PORT}/admin`));
 }
 module.exports = app;

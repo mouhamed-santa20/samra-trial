@@ -108,6 +108,32 @@
       </div>
     </div>
 
+    <% if (order.status === 'delivered') { %>
+    <div class="card">
+      <div class="card__head"><div class="card__title">تقييم العميل</div></div>
+      <div class="card__body">
+        <% if (order.review_submitted_at) { %>
+          <div class="flash flash--ok" style="margin:0 0 10px;font-size:12px">العميل بعت تقييمه — راجعه من <a href="/admin/reviews" style="text-decoration:underline">صفحة التقييمات</a>.</div>
+        <% } else if (reviewLink) { %>
+          <p class="help" style="margin:0 0 8px">لينك التقييم جاهز:</p>
+          <input class="input mono" dir="ltr" readonly value="<%= reviewLink %>" onclick="this.select()" style="font-size:11px">
+          <form method="post" action="/admin/orders/<%= order.id %>/review-send" style="margin-top:10px">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <button class="btn btn--sm btn--block">ابعت طلب التقييم على واتساب</button>
+          </form>
+          <% if (order.review_sent_at) { %><div class="t-sub" style="margin-top:8px">اتبعت للعميل: <%= fmtDate(order.review_sent_at) %></div><% } %>
+        <% } else { %>
+          <p class="help" style="margin:0 0 10px">الطلب اتسلّم. اعمل لينك التقييم وابعته للعميل على واتساب.</p>
+          <form method="post" action="/admin/orders/<%= order.id %>/review-request">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <button class="btn btn--sm btn--block">اعمل لينك تقييم</button>
+          </form>
+        <% } %>
+        <p class="help" style="margin:10px 0 0">التقييم بيتنشر بعد موافقتك بس.</p>
+      </div>
+    </div>
+    <% } %>
+
     <div class="card">
       <div class="card__head"><div class="card__title">تغيير الحالة</div></div>
       <div class="card__body">

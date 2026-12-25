@@ -1,0 +1,98 @@
+<%- include('partials/head') %>
+<div class="wrap" style="max-width:560px">
+  <% if (state === 'lookup') { %>
+    <div class="listing-head"><h1>قيّم طلبك</h1><p>اكتب رقم الطلب والهاتف اللي طلبت بيه</p></div>
+    <% if (typeof err !== 'undefined' && err) { %><div class="alert alert--err"><%= err %></div><% } %>
+    <form method="post" action="/review" style="margin-bottom:50px">
+      <div class="field"><label>رقم الطلب</label><input class="input" name="order_number" dir="ltr" placeholder="SM-26-0001" required></div>
+      <div class="field"><label>رقم الهاتف</label><input class="input" name="phone" dir="ltr" placeholder="01xxxxxxxxx" required></div>
+      <button class="btn btn--wide">كمّل التقييم</button>
+      <p class="muted center" style="font-size:11.5px;margin-top:12px">التقييم متاح للطلبات اللي اتسلّمت بس.</p>
+    </form>
+
+  <% } else if (state === 'form') { %>
+    <div class="listing-head"><h1>قيّم طلبك</h1><p>طلب <%= order.order_number %></p></div>
+    <% if (typeof err !== 'undefined' && err) { %><div class="alert alert--err"><%= err %></div><% } %>
+    <form method="post" action="/review/<%= token %>" id="reviewForm" style="margin-bottom:50px">
+      <% if (products.length) { %>
+      <div class="order-box" style="margin-bottom:14px">
+        <% products.forEach(function(p){ %>
+          <div style="display:flex;gap:10px;align-items:center;padding:6px 0">
+            <div style="width:48px;height:60px;flex:0 0 auto;background:var(--paper-2);border:1px solid var(--line)">
+              <% if (p.img) { %><img src="<%= p.img %>" alt="" style="width:100%;height:100%;object-fit:contain"><% } %>
+            </div>
+            <div style="font-size:13px;font-family:var(--display)"><%= p.name_ar %></div>
+          </div>
+        <% }); %>
+      </div>
+      <% } %>
+
+      <div class="order-box">
+        <h2 style="font-size:15px;margin-bottom:10px">التقييم</h2>
+        <div class="stars-input" dir="ltr">
+          <% for (var i = 5; i >= 1; i--) { %>
+            <input type="radio" id="star<%= i %>" name="rating" value="<%= i %>" required>
+            <label for="star<%= i %>" title="<%= i %>">★</label>
+          <% } %>
+        </div>
+        <div class="muted center" style="font-size:11.5px;margin-top:6px" id="ratingHint">اختار من ١ لـ ٥ نجوم</div>
+        <div class="field" style="margin-top:14px">
+          <label>رأيك (اختياري)</label>
+          <textarea class="input" name="body" maxlength="800" rows="4" placeholder="الخامة، المقاس، التجربة، التوصيل…"></textarea>
+        </div>
+        <div class="field">
+          <label>تحب ننشر تقييمك باسمك؟</label>
+          <div class="pay-options">
+            <label class="pay on"><input type="radio" name="show_name" value="1" checked><span><strong>نعم، باسمي</strong><small><%= order.customer_name %></small></span></label>
+            <label class="pay"><input type="radio" name="show_name" value="0"><span><strong>لا، باسم «عميل SAMRA»</strong><small>التقييم هيتنشر من غير اسمك.</small></span></label>
+          </div>
+        </div>
+        <button class="btn btn--wide" type="submit">ابعت التقييم</button>
+        <p class="muted center" style="font-size:11px;margin-top:10px">تقييمك بيروح لصاحب المتجر أول، وبينشر بعد موافقته.</p>
+      </div>
+    </form>
+
+  <% } else if (state === 'done') { %>
+    <div class="listing-head"><h1>شكرًا لك</h1><p>تقييم طلب <%= order.order_number %> وصلنا</p></div>
+    <div class="order-box" style="margin-bottom:40px">
+      <p style="font-size:13.5px;line-height:1.9;margin:0">تقييمك هيراجعه صاحب المتجر قبل النشر. رأيك بيفرق فعلًا — شكرًا إنك خدت دقيقة.</p>
+      <a class="btn btn--ghost btn--wide" style="margin-top:14px" href="/">كمّل تسوق</a>
+    </div>
+
+  <% } else if (state === 'not_delivered') { %>
+    <div class="listing-head"><h1>التقييم لسه مش متاح</h1><p>طلب <%= order.order_number %></p></div>
+    <div class="order-box" style="margin-bottom:40px">
+      <p style="font-size:13.5px;line-height:1.9;margin:0">التقييم بيتاح بعد تسليم الطلب. لما يوصلك، هنبعتلك لينك التقييم على واتساب.</p>
+      <a class="btn btn--ghost btn--wide" style="margin-top:14px" href="/track">تتبع الطلب</a>
+    </div>
+
+  <% } else { %>
+    <div class="listing-head"><h1>اللينك مش صحيح</h1></div>
+    <div class="order-box" style="margin-bottom:40px">
+      <p style="font-size:13.5px;line-height:1.9;margin:0">اللينك ده مش معروف عندنا. تقدر تقيّم طلبك برقم الطلب والهاتف.</p>
+      <a class="btn btn--wide" style="margin-top:14px" href="/review">قيّم طلبك</a>
+    </div>
+  <% } %>
+</div>
+<style>
+.stars-input{display:flex;flex-direction:row-reverse;justify-content:center;gap:6px;margin:6px 0}
+.stars-input input{position:absolute;opacity:0;width:0;height:0}
+.stars-input label{font-size:36px;line-height:1;color:#DED4C6;cursor:pointer;transition:color .15s}
+.stars-input input:checked ~ label,.stars-input label:hover,.stars-input label:hover ~ label{color:#B59A78}
+</style>
+<script>
+(function(){
+  var hint = document.getElementById('ratingHint');
+  var words = {1:'ضعيف',2:'مقبول',3:'جيد',4:'جيد جدًا',5:'ممتاز'};
+  document.querySelectorAll('.stars-input input').forEach(function(i){
+    i.addEventListener('change', function(){ if (hint) hint.textContent = words[i.value] || ''; });
+  });
+  document.querySelectorAll('.pay').forEach(function(p){
+    p.addEventListener('click', function(){
+      document.querySelectorAll('.pay').forEach(function(x){ x.classList.remove('on'); });
+      p.classList.add('on');
+    });
+  });
+})();
+</script>
+<%- include('partials/foot') %>

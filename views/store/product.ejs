@@ -148,28 +148,11 @@
         </details>
       </div>
 
-      <details class="acc" style="margin-top:16px">
-        <summary>اكتب تقييمك</summary>
-        <div class="acc__body">
-          <p class="muted" style="font-size:11.5px">التقييم بيتاح بعد تسليم الطلب. اكتب رقم الطلب والهاتف اللي طلبت بيه.</p>
-          <form method="post" action="/p/<%= p.slug %>/review">
-            <div class="field"><label>اسمك</label><input class="input" name="author_name" placeholder="اختياري"></div>
-            <div class="field"><label>رقم الطلب</label><input class="input" name="order_number" dir="ltr" placeholder="SM-26-0001" required></div>
-            <div class="field"><label>رقم الهاتف</label><input class="input" name="phone" dir="ltr" placeholder="01xxxxxxxxx" required></div>
-            <div class="field"><label>التقييم</label>
-              <select class="input" name="rating">
-                <option value="5">★★★★★ — ممتاز</option>
-                <option value="4">★★★★☆ — جيد جدًا</option>
-                <option value="3">★★★☆☆ — جيد</option>
-                <option value="2">★★☆☆☆ — مقبول</option>
-                <option value="1">★☆☆☆☆ — ضعيف</option>
-              </select>
-            </div>
-            <div class="field"><label>رأيك</label><textarea class="input" name="body" maxlength="800" placeholder="الخامة، المقاس، التجربة"></textarea></div>
-            <button class="btn btn--ghost btn--wide">إرسال التقييم</button>
-          </form>
-        </div>
-      </details>
+      <div class="order-box" style="margin-top:16px">
+        <div style="font-size:13px;font-weight:600;margin-bottom:4px">قيّمت طلبك قبل كده؟</div>
+        <p class="muted" style="font-size:11.5px;margin:0 0 10px">التقييم بيتاح بعد تسليم الطلب، من اللينك اللي بنبعته على واتساب. ولو اللينك ضاع، اكتب رقم الطلب والهاتف.</p>
+        <a class="btn btn--ghost btn--wide" href="/review">قيّم طلبك</a>
+      </div>
 
       <a class="btn btn--ghost btn--wide" style="margin-top:14px" target="_blank" rel="noopener" id="waOrder"
          data-wa="<%= s.whatsapp || '' %>" data-name="<%= p.name_ar %>" data-price="<%= money(p.price) %>" data-link="<%= (s.site_url || '') + '/p/' + p.slug %>"
@@ -179,13 +162,13 @@
 
   <% if (reviews.length) { %>
   <section class="section">
-    <div class="section__head"><h2>آراء العملاء (<%= reviews.length %>)</h2></div>
+    <div class="section__head"><h2>آراء العملاء (<%= reviews.length %>)<% if (typeof rating !== 'undefined' && rating.count) { %> <span class="muted" style="font-size:12px;font-weight:400">· متوسط <%= rating.avg %> من ٥</span><% } %></h2></div>
     <div class="reviews">
       <% reviews.forEach(function(r){ %>
         <div class="review">
           <div class="stars"><%= '★'.repeat(r.rating) %><%= '☆'.repeat(5 - r.rating) %></div>
           <% if (r.body) { %><p><%= r.body %></p><% } %>
-          <div class="muted" style="font-size:11.5px;margin-top:8px"><%= r.author_name %></div>
+          <div class="muted" style="font-size:11.5px;margin-top:8px"><%= r.author_display || (r.show_name ? r.author_name : 'عميل SAMRA') %></div>
         </div>
       <% }); %>
     </div>

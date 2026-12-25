@@ -66,10 +66,12 @@ function productBySlug(slug) {
     c.sizes.push({ id: v.id, size: v.size, available: v.stock_qty - v.reserved_qty, price: v.price_override || p.price });
   }
   const reviews = db.prepare("SELECT * FROM reviews WHERE product_id = ? AND status = 'published' ORDER BY id DESC LIMIT 8").all(p.id);
+  for (const r of reviews) r.author_display = r.show_name ? r.author_name : 'عميل SAMRA';
+  const rating = require('../lib/reviews').ratingOf(p.id);
   const related = db.prepare(`${CARD_SQL} WHERE p.deleted_at IS NULL AND p.is_active = 1 AND p.id != ? AND (p.category_id = ? OR ? IS NULL)
     ORDER BY (p.category_id = ?) DESC, p.id DESC LIMIT 4`).all(p.id, p.category_id, p.category_id, p.category_id);
   db.prepare('UPDATE products SET views_count = views_count + 1 WHERE id = ?').run(p.id);
-  return { p, images, variants, colors, reviews, related };
+  return { p, images, variants, colors, reviews, rating, related };
 }
 
 function govAreas() {
@@ -132,6 +134,7 @@ router.get('/', (req, res) => {
     ORDER BY c.sort_order, c.name_ar`).all();
   const hero = newArrivals.find(p => p.img) || newArrivals[0] || null;
   const reviews = db.prepare("SELECT r.*, p.name_ar, p.slug FROM reviews r JOIN products p ON p.id = r.product_id WHERE r.status='published' ORDER BY r.id DESC LIMIT 3").all();
+  for (const r of reviews) r.author_display = r.show_name ? r.author_name : 'عميل SAMRA';
   const story = page('about');
   res.render('store/home', { title: s.store_name_ar || 'SAMRA', s, hero, newArrivals, bestSellers, offers, cats, reviews, story, count: cartCount(getOrCreateCart(req, res)) });
 });
@@ -467,26 +470,68 @@ router.post('/track', (req, res) => {
   res.redirect(`/order/${order.order_number}?t=${order.access_token}`);
 });
 
-/* ---------- reviews ---------- */
-router.post('/p/:slug/review', (req, res) => {
-  const product = db.prepare('SELECT * FROM products WHERE slug = ? AND deleted_at IS NULL').get(req.params.slug);
-  if (!product) return res.redirect('/');
-  const orderNumber = str(req.body.order_number, 30).toUpperCase();
+/* ---------- reviews: اللينك اللي بيتبعت بعد التسليم ---------- */
+const rv = require('../lib/reviews');
+
+function reviewPageState(req, res) {
+  const token = String(req.params.token || '').trim();
+  const s = storeSettings();
+  const order = token ? db.prepare('SELECT * FROM orders WHERE review_token = ?').get(token) : null;
+  const base = { title: 'قيّم طلبك', s, count: cartCount(getOrCreateCart(req, res)), token };
+  if (!order) return { ...base, state: 'notfound' };
+  if (order.status !== 'delivered') return { ...base, state: 'not_delivered', order };
+  if (order.review_submitted_at) return { ...base, state: 'done', order, products: rv.orderProducts(order.id) };
+  return { ...base, state: 'form', order, products: rv.orderProducts(order.id) };
+}
+
+router.get('/review', (req, res) => {
+  const s = storeSettings();
+  res.render('store/review', { title: 'قيّم طلبك', s, count: cartCount(getOrCreateCart(req, res)), state: 'lookup', token: '' });
+});
+
+router.post('/review', (req, res) => {
+  const s = storeSettings();
+  const number = str(req.body.order_number, 30).toUpperCase();
   const phone = normalizePhone(req.body.phone);
-  const rating = Math.min(5, Math.max(1, int(req.body.rating, 5)));
-  const body = str(req.body.body, 800);
-  const name = str(req.body.author_name, 60) || 'عميل سمرة';
-  const order = db.prepare('SELECT * FROM orders WHERE UPPER(order_number) = ?').get(orderNumber);
-  const ok = order && order.customer_phone === phone && order.status === 'delivered'
-    && db.prepare('SELECT 1 FROM order_items WHERE order_id = ? AND product_id = ?').get(order.id, product.id);
-  if (!ok) {
-    return res.redirect(`/p/${product.slug}?err=` + encodeURIComponent('التقييم متاح بعد تسليم الطلب فقط. راجع رقم الطلب والهاتف.'));
+  const order = db.prepare('SELECT * FROM orders WHERE UPPER(order_number) = ?').get(number);
+  const base = { title: 'قيّم طلبك', s, count: cartCount(getOrCreateCart(req, res)), state: 'lookup', token: '' };
+  if (!order || order.customer_phone !== phone) {
+    return res.status(404).render('store/review', { ...base, err: 'مفيش طلب بالبيانات دي. راجع رقم الطلب والهاتف.' });
   }
-  const dup = db.prepare('SELECT 1 FROM reviews WHERE product_id = ? AND order_id = ?').get(product.id, order.id);
-  if (dup) return res.redirect(`/p/${product.slug}?err=` + encodeURIComponent('انت قيّمت المنتج ده قبل كده'));
-  db.prepare(`INSERT INTO reviews (product_id, customer_id, order_id, author_name, rating, body, status) VALUES (?,?,?,?,?,?,'pending')`)
-    .run(product.id, order.customer_id || null, order.id, name, rating, body || null);
-  res.redirect(`/p/${product.slug}?ok=` + encodeURIComponent('شكرًا! تقييمك هيظهر بعد المراجعة.'));
+  if (order.status !== 'delivered') {
+    return res.status(400).render('store/review', { ...base, err: 'التقييم بيتاح بعد تسليم الطلب.' });
+  }
+  const token = rv.ensureReviewToken(order);
+  res.redirect('/review/' + token);
+});
+
+router.get('/review/:token', (req, res) => {
+  const st = reviewPageState(req, res);
+  db.prepare("UPDATE orders SET review_requested_at = COALESCE(review_requested_at, datetime('now')) WHERE review_token = ?").run(st.token);
+  res.status(st.state === 'notfound' ? 404 : 200).render('store/review', st);
+});
+
+router.post('/review/:token', (req, res) => {
+  const st = reviewPageState(req, res);
+  if (st.state !== 'form') return res.status(st.state === 'notfound' ? 404 : 400).render('store/review', { ...st, err: st.state === 'done' ? 'التقييم وصلنا قبل كده، شكرًا لك.' : 'التقييم متاح بعد تسليم الطلب.' });
+  const order = st.order;
+  const rating = Math.min(5, Math.max(1, int(req.body.rating, 0)));
+  const body = str(req.body.body, 800);
+  const showName = req.body.show_name === '1' ? 1 : 0;
+  if (!rating) return res.status(400).render('store/review', { ...st, err: 'اختار عدد النجوم الأول.' });
+  const name = order.customer_name || rv.ANON_NAME;
+  const products = rv.orderProducts(order.id);
+  if (!products.length) return res.status(400).render('store/review', { ...st, err: 'مفيش منتجات في الطلب ده.' });
+  const ins = db.prepare(`INSERT INTO reviews (product_id, customer_id, order_id, author_name, rating, body, status, show_name) VALUES (?,?,?,?,?,?,'pending',?)`);
+  const add = db.transaction(() => {
+    for (const p of products) {
+      const dup = db.prepare('SELECT 1 FROM reviews WHERE product_id = ? AND order_id = ?').get(p.id, order.id);
+      if (!dup) ins.run(p.id, order.customer_id || null, order.id, name, rating, body || null, showName);
+    }
+    db.prepare("UPDATE orders SET review_submitted_at = datetime('now') WHERE id = ?").run(order.id);
+  });
+  add();
+  res.redirect('/review/' + st.token + '?ok=1');
 });
 
 /* ---------- static pages ---------- */

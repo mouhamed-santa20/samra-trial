@@ -153,13 +153,38 @@ router.get('/orders/:id', requireArea('orders'), (req, res) => {
     `حالة الطلب: ${(res.locals.STATUS[o.status] || {}).ar || o.status}`,
     o.shipping_company ? `الشحن: ${o.shipping_company} ${o.tracking_number || ''}` : null,
   ].filter(Boolean).join('\n');
-  res.render('orders/detail', { title: `طلب ${data.order.order_number}`, waText, ...data });
+  const rv = require('../lib/reviews');
+  const reviewLink = o.review_token ? rv.reviewUrl(o.review_token, req) : null;
+  const reviewWa = o.review_token ? rv.waReviewLink(o, o.review_token, req) : null;
+  res.render('orders/detail', { title: `طلب ${data.order.order_number}`, waText, reviewLink, reviewWa, ...data });
 });
 
 router.get('/orders/:id/print', requireArea('orders'), (req, res) => {
   const data = loadOrder(int(req.params.id));
   if (!data) return res.status(404).send('not found');
   res.render('orders/print', { layout: false, ...data });
+});
+
+/* ---------- طلب تقييم من اللوحة ---------- */
+router.post('/orders/:id/review-request', requireArea('orders'), (req, res) => {
+  const id = int(req.params.id);
+  const o = db.prepare('SELECT * FROM orders WHERE id = ?').get(id);
+  if (!o) return res.redirect('/admin/orders?err=' + encodeURIComponent('الطلب غير موجود'));
+  if (o.status !== 'delivered') return res.redirect('/admin/orders/' + id + '?err=' + encodeURIComponent('طلب التقييم بيتاح بعد التسليم بس'));
+  require('../lib/reviews').ensureReviewToken(o);
+  audit(req.user, 'update', 'order', id, 'إنشاء لينك تقييم');
+  res.redirect('/admin/orders/' + id + '?ok=' + encodeURIComponent('لينك التقييم جاهز — ابعته للعميل على واتساب'));
+});
+
+router.post('/orders/:id/review-send', requireArea('orders'), (req, res) => {
+  const id = int(req.params.id);
+  const o = db.prepare('SELECT * FROM orders WHERE id = ?').get(id);
+  if (!o || o.status !== 'delivered') return res.redirect('/admin/orders/' + id + '?err=' + encodeURIComponent('الطلب غير مسلّم'));
+  const rv = require('../lib/reviews');
+  const token = rv.ensureReviewToken(o);
+  db.prepare("UPDATE orders SET review_sent_at = datetime('now') WHERE id = ?").run(id);
+  audit(req.user, 'update', 'order', id, 'إرسال طلب تقييم');
+  res.redirect(rv.waReviewLink(o, token, req));
 });
 
 router.post('/orders/:id/status', requireArea('orders'), (req, res) => {

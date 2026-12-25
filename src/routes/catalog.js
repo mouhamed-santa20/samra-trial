@@ -348,7 +348,14 @@ router.get('/reviews', requireArea('products'), (req, res) => {
     WHERE r.status = ? ORDER BY r.id DESC LIMIT 200`).all(status);
   const counts = { pending: 0, published: 0, rejected: 0 };
   for (const c of db.prepare('SELECT status, COUNT(*) n FROM reviews GROUP BY status').all()) counts[c.status] = c.n;
-  res.render('reviews/list', { title: 'التقييمات', rows, status, counts });
+  // متوسط التقييم لكل منتج (المنشور بس)
+  const perProduct = db.prepare(`SELECT p.id, p.name_ar, p.slug,
+      COUNT(*) n, ROUND(AVG(r.rating), 1) avg
+    FROM reviews r JOIN products p ON p.id = r.product_id
+    WHERE r.status = 'published' GROUP BY p.id ORDER BY avg DESC, n DESC LIMIT 40`).all();
+  // طلبات مستحقة/مستنية تبعتلها لينك التقييم
+  const reviewPending = require('../lib/reviews').pendingReviewSends(20);
+  res.render('reviews/list', { title: 'التقييمات', rows, status, counts, perProduct, reviewPending });
 });
 
 router.post('/reviews/:id/status', requireArea('products'), (req, res) => {

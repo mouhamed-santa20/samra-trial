@@ -81,7 +81,7 @@
       </form>
 
       <div class="pdp__note">
-        <span>الدفع عند الاستلام</span><span>إنستاباي</span><span>فودافون كاش</span><span>استبدال خلال ١٤ يوم</span>
+        <span>الدفع عند الاستلام</span><% if (s.pay.instapay) { %><span>إنستاباي</span><% } %><% if (s.pay.vodafone) { %><span>فودافون كاش</span><% } %><span>استبدال خلال ١٤ يوم</span>
       </div>
 
       <div class="pdp__meta">

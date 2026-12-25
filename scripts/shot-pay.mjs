@@ -1,0 +1,46 @@
+import puppeteer from 'puppeteer-core';
+import fs from 'fs';
+const TAG = process.env.TAG || 'before';
+const OUT = '/downloads/samra-pay-' + TAG;
+fs.rmSync(OUT, { recursive: true, force: true });
+fs.mkdirSync(OUT, { recursive: true });
+const B = process.env.BASE || 'https://samra-trial.onrender.com';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+const p = await b.newPage();
+await p.setViewport({ width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+await p.goto(B + '/p/lorbiana-jacket', { waitUntil: 'domcontentloaded', timeout: 60000 }); await wait(1200);
+const size = await p.$eval('.size-btn:not([disabled])', el => el.textContent.trim());
+await p.click('.size-btn:not([disabled])');
+await wait(300);
+await Promise.all([p.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {}), p.click('#addBtn')]);
+console.log('SIZE ' + size);
+
+await p.goto(B + '/checkout', { waitUntil: 'domcontentloaded', timeout: 60000 }); await wait(1200);
+const methods = await p.$$eval('input[name=payment_method]', els => els.map(e => ({ v: e.value, label: e.closest('label') ? e.closest('label').innerText.replace(/\s+/g, ' ').trim() : '' })));
+console.log('METHODS ' + JSON.stringify(methods, null, 1));
+await p.screenshot({ path: `${OUT}/01-checkout-pay.png`, fullPage: true });
+
+await p.type('input[name=customer_name]', 'تجربة إنستاباي');
+await p.type('input[name=customer_phone]', '01099998888');
+const govVal = await p.$eval('#govSelect option:nth-child(2)', o => o.value);
+await p.select('#govSelect', govVal);
+await wait(700);
+await p.type('input[name=city]', 'الخانكة');
+await p.type('textarea[name=address]', 'شارع التجربة ١٢، الدور الثاني، علامة مميزة: جنب الصيدلية');
+const hasInsta = await p.$('input[name=payment_method][value=instapay]');
+if (hasInsta) await p.click('input[name=payment_method][value=instapay]');
+await wait(400);
+await p.screenshot({ path: `${OUT}/02-checkout-instapay-selected.png`, fullPage: true });
+console.log('CHOSEN ' + await p.$eval('input[name=payment_method]:checked', e => e.value).catch(() => 'none'));
+await Promise.all([p.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {}), p.click('form[action^="/checkout"] button[type=submit]')]);
+await wait(2000);
+console.log('ORDER URL ' + p.url());
+const body = await p.evaluate(() => document.body.innerText);
+fs.writeFileSync(`${OUT}/order-page.txt`, body);
+console.log('--- ORDER PAGE TEXT ---');
+console.log(body.slice(0, 2200));
+await p.screenshot({ path: `${OUT}/03-order-page.png`, fullPage: true });
+await b.close();
+console.log('done ' + OUT);

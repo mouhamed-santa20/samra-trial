@@ -1,0 +1,10 @@
+import puppeteer from 'puppeteer-core';
+const [url, out, w] = [process.argv[2], process.argv[3], Number(process.argv[4] || 390)];
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+const p = await b.newPage();
+await p.setViewport({ width: w, height: 900, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+await p.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+await new Promise(r => setTimeout(r, 800));
+await p.screenshot({ path: out, fullPage: true });
+await b.close();
+console.log('ok ' + out);

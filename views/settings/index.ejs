@@ -32,6 +32,16 @@
     </div>
   </div>
 
+  <div class="card__head" style="border-top:1px solid var(--line)"><div class="card__title">طرق الدفع</div></div>
+  <div class="card__body">
+    <p class="help" style="margin:0 0 12px">الدفع عند الاستلام شغّال دايمًا. إنستاباي وفودافون كاش بيظهروا للعميل <b>بس لما تسجّل بيانات التحويل هنا</b>. لو الخانة فاضية، الطريقة مش بتظهر في المتجر خالص، والعميل بيشوف «كلّمنا على واتساب» بدالها.</p>
+    <div class="form-grid">
+      <div class="field"><label class="label">رابط إنستاباي للتحويل</label><input class="input" name="instapay_handle" dir="ltr" value="<%= s.instapay_handle || '' %>" placeholder="https://ipn.eg/..."><span class="help"><%= s.instapay_handle ? 'ظاهر للعميل في صفحة الطلب.' : 'فاضي = إنستاباي متوقف في المتجر.' %></span></div>
+      <div class="field"><label class="label">رقم فودافون كاش</label><input class="input num" name="vodafone_cash_number" dir="ltr" value="<%= s.vodafone_cash_number || '' %>" placeholder="01xxxxxxxxx"><span class="help"><%= s.vodafone_cash_number ? 'ظاهر للعميل في صفحة الطلب.' : 'فاضي = فودافون كاش متوقف في المتجر.' %></span></div>
+      <div class="field field--full"><label class="label">ملاحظة الدفع (تظهر تحت طرق الدفع)</label><input class="input" name="payment_note" value="<%= s.payment_note || '' %>" placeholder="سيبها فاضية لو مش عايز ملاحظة"></div>
+    </div>
+  </div>
+
   <div class="card__head" style="border-top:1px solid var(--line)"><div class="card__title">السياسات والتحليلات</div></div>
   <div class="card__body">
     <div class="form-grid">

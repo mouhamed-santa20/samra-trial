@@ -1,5 +1,6 @@
 const express = require('express');
-const { db, audit } = require('../db');
+const { db, audit, settingsAll } = require('../db');
+const { payInfo } = require('../lib/pay');
 const { buildXlsx } = require('../lib/xlsx');
 const { requireArea } = require('../lib/auth');
 const { applyStatusChange, refreshCustomerStats } = require('../lib/orders');
@@ -48,6 +49,7 @@ function variantOptions() {
 router.get('/orders/new', requireArea('orders'), (req, res) => {
   res.render('orders/new', {
     title: 'طلب جديد (تليفون / واتساب)', variants: variantOptions(),
+    pay: payInfo(settingsAll()),
     govs: db.prepare('SELECT * FROM governorates WHERE is_active = 1 ORDER BY sort_order').all(),
   });
 });
@@ -88,7 +90,7 @@ router.post('/orders/new', requireArea('orders'), (req, res) => {
   const id = createOrder({
     customer_name: name, customer_phone: phone, governorate_id: gov.id, governorate_name: gov.name_ar,
     city: str(req.body.city, 80), address: str(req.body.address, 400), notes_customer: str(req.body.notes_customer, 400),
-    payment_method: ['cod', 'instapay', 'vodafone_cash'].includes(req.body.payment_method) ? req.body.payment_method : 'cod',
+    payment_method: payInfo(settingsAll()).methods.includes(req.body.payment_method) ? req.body.payment_method : 'cod',
     subtotal, discount_total: discount, shipping_total: shipping, shipping_cost_actual: Math.round(gov.shipping_cost * 0.75),
     total: subtotal - discount + shipping, items, source: 'manual',
   }, { user: req.user });

@@ -62,9 +62,10 @@
             <div class="field"><label class="label">طريقة الدفع</label>
               <select class="select" name="payment_method">
                 <option value="cod">الدفع عند الاستلام</option>
-                <option value="instapay">إنستاباي</option>
-                <option value="vodafone_cash">فودافون كاش</option>
+                <% if (pay.instapay) { %><option value="instapay">إنستاباي</option><% } %>
+                <% if (pay.vodafone) { %><option value="vodafone_cash">فودافون كاش</option><% } %>
               </select>
+              <% if (!pay.hasTransfer) { %><span class="help">إنستاباي وفودافون كاش مقفولين لحد ما بيانات التحويل تتسجل في إعدادات المتجر.</span><% } %>
             </div>
             <div class="field"><label class="label">خصم</label><input class="input num" name="discount" placeholder="0"></div>
             <div class="field"><label class="label">الشحن المحصّل</label><input class="input num" name="shipping_total" placeholder="سيبها فاضية = سعر المحافظة"></div>

@@ -95,7 +95,7 @@
       <div style="font-size:13px;line-height:1.9">
         <div><strong>الشحن:</strong> <%= s.shipping_note || 'لكل محافظات مصر خلال ٢–٥ أيام عمل' %></div>
         <div><strong>الاستبدال والاسترجاع:</strong> <%= s.return_policy_note || 'خلال ١٤ يوم بشرط عدم الاستخدام' %></div>
-        <div><strong>الدفع:</strong> <%= s.payment_note || 'الدفع عند الاستلام · إنستاباي · فودافون كاش' %></div>
+        <div><strong>الدفع:</strong> <%= s.pay.line %><% if (s.payment_note) { %> — <%= s.payment_note %><% } %></div>
         <div><strong>تواصل:</strong> <a href="/pages/contact" style="text-decoration:underline">اتصل بنا</a> · <a href="https://wa.me/<%= s.whatsapp || '' %>" target="_blank" rel="noopener" style="text-decoration:underline">واتساب</a></div>
       </div>
     </div>

@@ -5,6 +5,7 @@ const fs = require('fs');
 const multer = require('multer');
 const sharp = require('sharp');
 const { db, settingsAll, settingsGet, availableOf } = require('../db');
+const { payInfo } = require('../lib/pay');
 
 // نسخة التجربة: نفس المتجر، بس الدفع الحقيقي متوقف ومفيش أي بيانات تخص صاحب العلامة
 const TRIAL = process.env.SAMRA_TRIAL === '1';
@@ -21,8 +22,10 @@ function storeSettings() {
     s.trial = true;
     s.instapay_handle = '';
     s.vodafone_cash_number = '';
-    s.payment_note = 'نسخة تجربة: الدفع الحقيقي متوقف. اختار أي طريقة دفع، والطلب هيتسجل بدون أي تحصيل.';
+    s.payment_note = 'نسخة تجريبية: الدفع الحقيقي متوقف، والطلب بيتسجل بدون أي تحصيل. الدفع عند الاستلام متاح للتجربة.';
   }
+  // what the customer can actually pay with: COD always, transfers only when the data is saved
+  s.pay = payInfo(s);
   return s;
 }
 const { getOrCreateCart, cartItems, summarize, shippingFor, cartCount } = require('../lib/cart');
@@ -300,7 +303,8 @@ router.post('/checkout', (req, res) => {
   const phoneAlt = normalizePhone(req.body.phone_alt || '');
   const address = str(req.body.address, 400);
   const notes = str(req.body.notes_customer, 400);
-  const method = ['cod', 'instapay', 'vodafone_cash'].includes(req.body.payment_method) ? req.body.payment_method : 'cod';
+  // a payment method with no saved destination never becomes an order
+  const method = s.pay.methods.includes(req.body.payment_method) ? req.body.payment_method : 'cod';
   const errs = [];
   if (name.length < 3) errs.push('الاسم مطلوب');
   if (!isEgyptPhone(phone)) errs.push('رقم الهاتف غير صحيح (١١ رقم يبدأ بـ 010/011/012/015)');
@@ -504,7 +508,9 @@ function renderPageBody(html, s) {
     .replace(/\{\{whatsapp\}\}/g, wa ? ('https://wa.me/' + wa) : '/pages/contact')
     .replace(/\{\{phone\}\}/g, s.phone || '')
     .replace(/\{\{facebook\}\}/g, s.facebook || '')
-    .replace(/\{\{instagram\}\}/g, s.instagram || '');
+    .replace(/\{\{instagram\}\}/g, s.instagram || '')
+    .replace(/\{\{pay_line\}\}/g, (s.pay && s.pay.line) || 'كاش عند الاستلام')
+    .replace(/\{\{pay_transfer\}\}/g, (s.pay && s.pay.transferNote) || '');
 }
 router.get('/pages/:slug', (req, res) => {
   const p = page(req.params.slug);

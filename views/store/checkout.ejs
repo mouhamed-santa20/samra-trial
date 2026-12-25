@@ -55,15 +55,22 @@
             <input type="radio" name="payment_method" value="cod" checked>
             <span><strong>الدفع عند الاستلام</strong><small>تدفع للمندوب عند وصول الطلب.</small></span>
           </label>
+          <% if (s.pay.instapay) { %>
           <label class="pay">
             <input type="radio" name="payment_method" value="instapay">
-            <span><strong>إنستاباي</strong><small><%= s.instapay_handle ? 'رابط الدفع بيظهرلك في صفحة الطلب بعد التأكيد.' : 'هيظهرلك حساب التحويل بعد تأكيد الطلب.' %> — الطلب بيتشحن بعد تأكيد التحويل ورفع الإيصال.</small></span>
+            <span><strong>إنستاباي</strong><small>رابط الدفع بيظهرلك في صفحة الطلب بعد التأكيد — الطلب بيتشحن بعد تأكيد التحويل ورفع الإيصال.</small></span>
           </label>
+          <% } %>
+          <% if (s.pay.vodafone) { %>
           <label class="pay">
             <input type="radio" name="payment_method" value="vodafone_cash">
-            <span><strong>فودافون كاش</strong><small><%= s.vodafone_cash_number ? 'تحويل على: ' : 'هيظهرلك رقم التحويل بعد تأكيد الطلب.' %><% if (s.vodafone_cash_number) { %><b class="num" dir="ltr"><%= s.vodafone_cash_number %></b><% } %> — الطلب بيتشحن بعد تأكيد التحويل.</small></span>
+            <span><strong>فودافون كاش</strong><small>تحويل على: <b class="num" dir="ltr"><%= s.vodafone_cash_number %></b> — الطلب بيتشحن بعد تأكيد التحويل.</small></span>
           </label>
+          <% } %>
         </div>
+        <% if (!s.pay.hasTransfer) { %>
+        <p class="muted" style="font-size:11.5px;margin-top:10px">عايز تحوّل إنستاباي أو فودافون كاش؟ <a href="https://wa.me/<%= s.whatsapp || '' %>" target="_blank" rel="noopener" style="text-decoration:underline">كلّمنا على واتساب</a> وهنبعتلك بيانات التحويل قبل الشحن.</p>
+        <% } %>
         <p class="muted" style="font-size:11.5px;margin-top:10px"><%= s.payment_note || '' %></p>
       </div>
 
@@ -102,7 +109,7 @@
       </form>
       <% if (sum.couponMessage) { %><div class="alert alert--err" style="margin-top:8px;font-size:11.5px"><%= sum.couponMessage %></div><% } %>
       <p class="muted" style="font-size:11px;margin-top:10px"><%= s.shipping_note || '' %></p>
-      <p class="muted" style="font-size:11px;margin-top:4px">التحويل على إنستاباي أو فودافون كاش بيتراجع بعد رفع صورة الإيصال في صفحة الطلب.</p>
+      <% if (s.pay.hasTransfer) { %><p class="muted" style="font-size:11px;margin-top:4px">التحويل على إنستاباي أو فودافون كاش بيتراجع بعد رفع صورة الإيصال في صفحة الطلب.</p><% } %>
     </aside>
   </div>
 </div>

@@ -35,7 +35,7 @@ const defaults = {
   store_name_ar: 'سمرة', store_name_en: 'SAMRA', tagline: 'هدوم. تدوم.',
   phone: '+201015373674', whatsapp: '201015373674', email: '',
   address: 'الخانكة — القليوبية',
-  facebook: 'https://www.facebook.com/samracenter01015373674',
+  facebook: 'https://www.facebook.com/samra.official.eg',
   instagram: 'https://www.instagram.com/samra.official.eg/',
   tiktok: 'https://www.tiktok.com/@samra5854',
   telegram: 'https://t.me/SAMRA_EGYPT',
@@ -46,7 +46,7 @@ const defaults = {
   stock_policy_note: 'الحجز عند إنشاء الطلب · الخصم النهائي عند التسليم · الإرجاع عند الإلغاء أو فشل التسليم',
   ga4_id: '', meta_pixel_id: '',
   instapay_handle: '', vodafone_cash_number: '',
-  payment_note: 'الدفع عند الاستلام متاح لكل المحافظات. إنستاباي وفودافون كاش بيتم تحويل المبلغ قبل الشحن.',
+  payment_note: '',
   site_url: 'https://samraegypt.com',
 };
 for (const [k, v] of Object.entries(defaults)) {
@@ -73,9 +73,12 @@ const PAGES = [
   ['about', 'عن سمرة', `<div class="story">${STORY.map(p => `<p>${p}</p>`).join('')}</div>
 <p>سمرة شركة ملابس أسسها الحاج اسماعيل عبده اسماعيل ابوجبل سنة 1995، وفضلت شغل عيلة في تجارة الملابس بجودة عالية وسعر مناسب.</p>
 <p>نؤمن أن الأناقة مش مجرد مظهر.. لكنها اختيار يعكس شخصيتك وثقتك بنفسك. أهلاً بيك في سمرة، وجهتك لاكتشاف أحدث موديلات الملابس الرجالي وأحدث الإصدارات والعروض. الشحن لجميع محافظات مصر. المكان: مركز الخانكة، القليوبية.</p>`],
-  ['contact', 'اتصل بنا', `<p>واتساب واتصال: <a href="tel:+201015373674" dir="ltr">+20 101 537 3674</a></p>
-<p>فيسبوك: <a href="https://www.facebook.com/samracenter01015373674" target="_blank" rel="noopener">samracenter</a> · إنستجرام: <a href="https://www.instagram.com/samra.official.eg/" target="_blank" rel="noopener">samra.official.eg</a></p>
-<p>المكان: مركز الخانكة — القليوبية.</p>`],
+  ['contact', 'اتصل بنا', `<p>واتساب واتصال: <a href="tel:{{phone}}" dir="ltr">{{phone}}</a> · <a href="{{whatsapp}}" target="_blank" rel="noopener">واتساب</a></p>
+<p>فيسبوك: <a href="{{facebook}}" target="_blank" rel="noopener">SAMRA</a> · إنستجرام: <a href="{{instagram}}" target="_blank" rel="noopener">samra.official.eg</a></p>
+<p>المكان: مركز الخانكة — القليوبية.</p>
+<h3>طرق الدفع</h3>
+<p>{{pay_line}}.</p>
+<p>{{pay_transfer}}</p>`],
   ['shipping', 'سياسة الشحن والتوصيل', `<p>بنشحن لكل محافظات مصر. مدة التوصيل من ٢ لـ ٥ أيام عمل حسب المحافظة، وتكلفة الشحن بتظهر بوضوح قبل تأكيد الطلب.</p><p>لو طلبك فوق الحد المعلن، الشحن مجاني.</p>`],
   ['returns', 'سياسة الاستبدال والاسترجاع', `<p>الاستبدال أو الاسترجاع خلال ١٤ يوم من الاستلام، بشرط إن القطعة ما اتستخدمتش وبتيكتها الأصلية موجودة.</p><p>للتواصل بخصوص استبدال أو مرتجع، كلّمنا على واتساب ورقم الطلب معاك.</p>`],
   ['privacy', 'سياسة الخصوصية', `<p>بنجمع بيانات التواصل والعنوان بس عشان ننفّذ الطلب ونتواصل معاك بخصوصه. مش بنشارك بياناتك مع أي طرف تالت غير شركة الشحن.</p><p>لو وافقت على رسائل تسويقية، تقدر توقفها في أي وقت.</p>`],
@@ -86,7 +89,7 @@ const PAGES = [
 <tr><td>XL</td><td>106–110</td><td>72</td></tr><tr><td>2XL</td><td>112–116</td><td>74</td></tr><tr><td>3XL</td><td>118–122</td><td>76</td></tr>
 </tbody></table><p>لو بين مقاسين، خد الأكبر للقصّات الواسعة.</p>`],
   ['faq', 'الأسئلة الشائعة', `<h3>الشحن بياخد قد إيه؟</h3><p>من ٢ لـ ٥ أيام عمل حسب المحافظة.</p>
-<h3>أقدر أدفع إزاي؟</h3><p>كاش عند الاستلام، أو تحويل إنستاباي أو فودافون كاش قبل الشحن.</p>
+<h3>أقدر أدفع إزاي؟</h3><p>{{pay_line}}. {{pay_transfer}}</p>
 <h3>المقاس مش مناسب، أعمل إيه؟</h3><p>الاستبدال خلال ١٤ يوم بشرط عدم الاستخدام.</p>`],
 ];
 const insPage = db.prepare('INSERT OR IGNORE INTO pages (slug, title_ar, body_html, is_published) VALUES (?,?,?,1)');

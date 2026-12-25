@@ -41,6 +41,18 @@ function settingsAll() {
   for (const r of db.prepare('SELECT key, value FROM settings').all()) {
     try { out[r.key] = JSON.parse(r.value); } catch { out[r.key] = r.value; }
   }
+  /* environment wins for contact + analytics keys, so the admin screen shows the live value */
+  const envMap = {
+    whatsapp: 'SAMRA_WHATSAPP',
+    phone: 'SAMRA_PHONE',
+    ga4_id: 'GA4_MEASUREMENT_ID',
+    meta_pixel_id: 'META_PIXEL_ID',
+    tiktok_pixel_id: 'TIKTOK_PIXEL_ID',
+    gsc_verification: 'GSC_VERIFICATION',
+  };
+  for (const [key, env] of Object.entries(envMap)) {
+    if (process.env[env]) out[key] = String(process.env[env]).replace(key === 'whatsapp' ? /\D/g : /$^/, '');
+  }
   return out;
 }
 function settingsGet(key, def = null) {

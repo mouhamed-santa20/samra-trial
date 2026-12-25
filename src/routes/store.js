@@ -484,9 +484,14 @@ function reviewPageState(req, res) {
   return { ...base, state: 'form', order, products: rv.orderProducts(order.id) };
 }
 
+function demoReviewOrder() {
+  // أوردر تجريبي ثابت في الداتابيز الأساسية، بيظهر كتلميح في نسخة التجربة بس
+  try { return db.prepare("SELECT order_number, customer_phone FROM orders WHERE review_token = 'demo2026'").get() || null; } catch { return null; }
+}
+
 router.get('/review', (req, res) => {
   const s = storeSettings();
-  res.render('store/review', { title: 'قيّم طلبك', s, count: cartCount(getOrCreateCart(req, res)), state: 'lookup', token: '' });
+  res.render('store/review', { title: 'قيّم طلبك', s, demo: s.trial ? demoReviewOrder() : null, count: cartCount(getOrCreateCart(req, res)), state: 'lookup', token: '' });
 });
 
 router.post('/review', (req, res) => {
@@ -494,7 +499,7 @@ router.post('/review', (req, res) => {
   const number = str(req.body.order_number, 30).toUpperCase();
   const phone = normalizePhone(req.body.phone);
   const order = db.prepare('SELECT * FROM orders WHERE UPPER(order_number) = ?').get(number);
-  const base = { title: 'قيّم طلبك', s, count: cartCount(getOrCreateCart(req, res)), state: 'lookup', token: '' };
+  const base = { title: 'قيّم طلبك', s, demo: s.trial ? demoReviewOrder() : null, count: cartCount(getOrCreateCart(req, res)), state: 'lookup', token: '' };
   if (!order || order.customer_phone !== phone) {
     return res.status(404).render('store/review', { ...base, err: 'مفيش طلب بالبيانات دي. راجع رقم الطلب والهاتف.' });
   }

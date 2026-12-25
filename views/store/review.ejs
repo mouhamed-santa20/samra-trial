@@ -8,6 +8,9 @@
       <div class="field"><label>رقم الهاتف</label><input class="input" name="phone" dir="ltr" placeholder="01xxxxxxxxx" required></div>
       <button class="btn btn--wide">كمّل التقييم</button>
       <p class="muted center" style="font-size:11.5px;margin-top:12px">التقييم متاح للطلبات اللي اتسلّمت بس.</p>
+      <% if (typeof demo !== 'undefined' && demo) { %>
+        <p class="muted center" style="font-size:11px;margin-top:6px">للتجربة: فيه أوردر مسلّم جاهز — رقم <b dir="ltr"><%= demo.order_number %></b> وتليفون <b dir="ltr"><%= demo.customer_phone %></b>.</p>
+      <% } %>
     </form>
 
   <% } else if (state === 'form') { %>

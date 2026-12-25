@@ -129,10 +129,10 @@ app.use((err, req, res, next) => {
 const PORT = process.env.PORT || 3000;
 if (require.main === module) {
   
-/* ---------- طلبات التقييم التلقائية: بعد ٢٤ ساعة من التسليم ---------- */
+/* ---------- طلبات التقييم المستحقة: بتتعلم «مستحق تقييم» بعد ٢٤ ساعة من التسليم. مفيش إرسال تلقائي — الإرسال بيتم من اللوحة على واتساب. ---------- */
 try {
   const { queueDueReviewRequests } = require('./lib/reviews');
-  const run = () => { try { const n = queueDueReviewRequests(); if (n) console.log('review requests queued:', n); } catch (e) { console.error('review queue', e.message); } };
+  const run = () => { try { const n = queueDueReviewRequests(); if (n) console.log('orders marked due for review:', n); } catch (e) { console.error('review queue', e.message); } };
   run();
   setInterval(run, 15 * 60 * 1000).unref();
 } catch (e) { console.error('review queue init', e.message); }

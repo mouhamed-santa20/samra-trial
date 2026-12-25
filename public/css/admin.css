@@ -177,6 +177,8 @@ legend{font-family:var(--font-display);font-size:13px;padding:0 8px;color:var(--
   background:var(--surface-2);white-space:nowrap;position:sticky;top:0;
 }
 .table td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+.table .mono,.table .num{white-space:nowrap}
+.table td.t-sub{max-width:220px}
 .table tbody tr:hover{background:rgba(236,229,215,.35)}
 .table tbody tr:last-child td{border-bottom:none}
 .table .t-title{font-family:var(--font-display);font-size:14px}

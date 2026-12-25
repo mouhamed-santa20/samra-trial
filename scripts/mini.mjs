@@ -1,0 +1,18 @@
+import puppeteer from 'puppeteer-core';
+const B = 'https://samra-trial.onrender.com';
+const t0 = Date.now();
+const log = (m) => console.log(((Date.now()-t0)/1000).toFixed(1)+'s '+m);
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox','--disable-dev-shm-usage','--disable-gpu'] });
+log('launched');
+const p = await b.newPage();
+await p.setViewport({ width: 390, height: 900, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+await p.goto(B + '/admin/login', { waitUntil: 'domcontentloaded', timeout: 60000 });
+log('login page');
+await p.type('#email', 'demo@samra.local');
+log('typed email');
+await p.type('#password', process.env.PW || '');
+log('typed pass');
+await Promise.all([p.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 45000 }).catch(e => log('nav-catch ' + e.message)), p.click('button[type=submit]')]);
+log('url ' + p.url());
+await b.close();
+log('done');

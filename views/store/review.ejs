@@ -1,5 +1,5 @@
 <%- include('partials/head') %>
-<div class="wrap" style="max-width:560px">
+<div class="wrap review-page" style="max-width:560px">
   <% if (state === 'lookup') { %>
     <div class="listing-head"><h1>قيّم طلبك</h1><p>اكتب رقم الطلب والهاتف اللي طلبت بيه</p></div>
     <% if (typeof err !== 'undefined' && err) { %><div class="alert alert--err"><%= err %></div><% } %>
@@ -15,7 +15,7 @@
     <% if (typeof err !== 'undefined' && err) { %><div class="alert alert--err"><%= err %></div><% } %>
     <form method="post" action="/review/<%= token %>" id="reviewForm" style="margin-bottom:50px">
       <% if (products.length) { %>
-      <div class="order-box" style="margin-bottom:14px">
+      <div class="review-card" style="margin-bottom:14px">
         <% products.forEach(function(p){ %>
           <div style="display:flex;gap:10px;align-items:center;padding:6px 0">
             <div style="width:48px;height:60px;flex:0 0 auto;background:var(--paper-2);border:1px solid var(--line)">
@@ -27,7 +27,7 @@
       </div>
       <% } %>
 
-      <div class="order-box">
+      <div class="review-card">
         <h2 style="font-size:15px;margin-bottom:10px">التقييم</h2>
         <div class="stars-input" dir="ltr">
           <% for (var i = 5; i >= 1; i--) { %>
@@ -42,7 +42,7 @@
         </div>
         <div class="field">
           <label>تحب ننشر تقييمك باسمك؟</label>
-          <div class="pay-options">
+          <div class="pay-options review-name-opt">
             <label class="pay on"><input type="radio" name="show_name" value="1" checked><span><strong>نعم، باسمي</strong><small><%= order.customer_name %></small></span></label>
             <label class="pay"><input type="radio" name="show_name" value="0"><span><strong>لا، باسم «عميل SAMRA»</strong><small>التقييم هيتنشر من غير اسمك.</small></span></label>
           </div>
@@ -54,32 +54,26 @@
 
   <% } else if (state === 'done') { %>
     <div class="listing-head"><h1>شكرًا لك</h1><p>تقييم طلب <%= order.order_number %> وصلنا</p></div>
-    <div class="order-box" style="margin-bottom:40px">
+    <div class="review-card" style="margin-bottom:40px">
       <p style="font-size:13.5px;line-height:1.9;margin:0">تقييمك هيراجعه صاحب المتجر قبل النشر. رأيك بيفرق فعلًا — شكرًا إنك خدت دقيقة.</p>
       <a class="btn btn--ghost btn--wide" style="margin-top:14px" href="/">كمّل تسوق</a>
     </div>
 
   <% } else if (state === 'not_delivered') { %>
     <div class="listing-head"><h1>التقييم لسه مش متاح</h1><p>طلب <%= order.order_number %></p></div>
-    <div class="order-box" style="margin-bottom:40px">
+    <div class="review-card" style="margin-bottom:40px">
       <p style="font-size:13.5px;line-height:1.9;margin:0">التقييم بيتاح بعد تسليم الطلب. لما يوصلك، هنبعتلك لينك التقييم على واتساب.</p>
       <a class="btn btn--ghost btn--wide" style="margin-top:14px" href="/track">تتبع الطلب</a>
     </div>
 
   <% } else { %>
     <div class="listing-head"><h1>اللينك مش صحيح</h1></div>
-    <div class="order-box" style="margin-bottom:40px">
+    <div class="review-card" style="margin-bottom:40px">
       <p style="font-size:13.5px;line-height:1.9;margin:0">اللينك ده مش معروف عندنا. تقدر تقيّم طلبك برقم الطلب والهاتف.</p>
       <a class="btn btn--wide" style="margin-top:14px" href="/review">قيّم طلبك</a>
     </div>
   <% } %>
 </div>
-<style>
-.stars-input{display:flex;flex-direction:row-reverse;justify-content:center;gap:6px;margin:6px 0}
-.stars-input input{position:absolute;opacity:0;width:0;height:0}
-.stars-input label{font-size:36px;line-height:1;color:#DED4C6;cursor:pointer;transition:color .15s}
-.stars-input input:checked ~ label,.stars-input label:hover,.stars-input label:hover ~ label{color:#B59A78}
-</style>
 <script>
 (function(){
   var hint = document.getElementById('ratingHint');

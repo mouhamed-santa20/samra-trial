@@ -189,7 +189,13 @@ p{margin:0 0 12px}
 @media(min-width:760px){.reviews{grid-template-columns:repeat(3,1fr)}}
 .review{background:var(--card);border:1px solid var(--line);padding:16px}
 .stars{color:var(--gold);font-size:12px;letter-spacing:.14em}
-.review p{font-size:13px;color:var(--ink-2);margin:8px 0 0}
+.review p{font-size:13px;color:var(--ink-2);margin:8px 0 0;line-height:1.9}
+.review__meta{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);
+  font-size:11.5px;color:var(--ink-3)}
+.review__meta b{font-weight:600;color:var(--ink);font-size:12px}
+.review__avg{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2);margin-top:-4px}
+.review__avg .num{font-family:var(--display);font-size:20px;color:var(--ink);line-height:1}
+.review__avg .stars{font-size:13px;letter-spacing:.16em}
 
 /* ---------- cart ---------- */
 .cart-wrap{display:grid;gap:20px;padding:22px 0 50px}
@@ -257,3 +263,13 @@ textarea.input{min-height:80px;resize:vertical}
 @media(min-width:900px){.whatsapp-fab{bottom:24px;inset-inline-end:24px;width:52px;height:52px}}
 .empty{text-align:center;padding:50px 16px;color:var(--ink-3)}
 .empty h2{font-size:19px;color:var(--ink-2);margin-bottom:8px}
+
+/* ---------- review page (inside the brand: ivory page, white cards, matte gold stars) ---------- */
+.review-page{background:var(--paper)}
+.review-card{background:var(--card);border:1px solid var(--line);padding:18px 16px}
+.stars-input{display:flex;flex-direction:row-reverse;justify-content:center;gap:4px;margin:2px 0 0}
+.stars-input input{position:absolute;opacity:0;width:0;height:0}
+.stars-input label{font-size:26px;line-height:1;color:var(--line-2);cursor:pointer;transition:color .12s}
+.stars-input input:checked ~ label,.stars-input label:hover,.stars-input label:hover ~ label{color:var(--gold)}
+.review-name-opt .pay{border-color:var(--line);background:var(--card)}
+.review-name-opt .pay.on{border-color:var(--burgundy)}

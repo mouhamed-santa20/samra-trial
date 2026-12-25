@@ -81,7 +81,10 @@
       <div class="review">
         <div class="stars"><%= '★'.repeat(r.rating) %><%= '☆'.repeat(5 - r.rating) %></div>
         <p><%= r.body || '' %></p>
-        <div class="muted" style="font-size:11.5px;margin-top:8px"><%= r.author_display || (r.show_name ? r.author_name : 'عميل SAMRA') %> — <%= r.name_ar %></div>
+        <div class="review__meta">
+          <b><%= r.author_display || (r.show_name ? r.author_name : 'عميل SAMRA') %></b>
+          <span><%= r.name_ar %></span>
+        </div>
       </div>
     <% }); %>
   </div>

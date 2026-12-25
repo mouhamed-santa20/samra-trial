@@ -1,0 +1,13 @@
+import puppeteer from 'puppeteer-core';
+const B = 'https://samra-trial.onrender.com';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox','--disable-dev-shm-usage','--disable-gpu'] });
+const p = await b.newPage();
+await p.setViewport({ width: 390, height: 900, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+const wait = ms => new Promise(r => setTimeout(r, ms));
+await p.goto(B + '/', { waitUntil: 'domcontentloaded' }); await wait(500);
+console.log('home ' + JSON.stringify(await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth, bodyW: document.body.scrollWidth }))));
+await p.evaluate(() => { const e = document.querySelector('.reviews'); if (e) e.scrollIntoView({ block: 'center' }); }); await wait(400);
+await p.screenshot({ path: '/downloads/samra-reviews-live/08b-home-reviews.png' });
+await p.goto(B + '/p/lorbiana-jacket', { waitUntil: 'domcontentloaded' }); await wait(500);
+console.log('pdp ' + JSON.stringify(await p.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }))));
+await b.close(); console.log('done');

@@ -84,7 +84,7 @@ p{margin:0 0 12px}
 .hero__caption p{color:var(--ink-2);margin:10px auto 18px;max-width:44ch;font-size:13.5px}
 
 /* ---------- sections ---------- */
-.section{padding:34px 0}
+.section{padding-block:34px}
 .section__head{display:flex;align-items:baseline;gap:12px;margin-bottom:18px}
 .section__head h2{font-size:clamp(19px,3.4vw,26px);font-weight:500}
 .section__head a{margin-inline-start:auto;font-size:12px;color:var(--ink-3);border-bottom:1px solid var(--line-2);padding-bottom:2px}

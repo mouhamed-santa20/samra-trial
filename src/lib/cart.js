@@ -60,9 +60,19 @@ function shippingFor(governorateId, subtotalAfterDiscount) {
   return { cost: g ? g.shipping_cost : 0, free: false, gov: g, days: g ? [g.delivery_days_min, g.delivery_days_max] : null };
 }
 
+function shippingPreview() {
+  /* what the customer can be told before choosing a governorate:
+     one price for every governorate -> show it; prices differ -> say it comes with the address */
+  const rows = db.prepare('SELECT shipping_cost FROM governorates WHERE is_active = 1').all();
+  const costs = [...new Set(rows.map(r => r.shipping_cost))];
+  if (costs.length === 1) return { mode: 'fixed', cost: costs[0] };
+  if (costs.length > 1) return { mode: 'from', cost: Math.min(...costs) };
+  return { mode: 'later', cost: 0 };
+}
+
 function cartCount(cart) {
   if (!cart) return 0;
   return db.prepare('SELECT IFNULL(SUM(qty),0) n FROM cart_items WHERE cart_id = ?').get(cart.id).n;
 }
 
-module.exports = { getOrCreateCart, cartItems, summarize, shippingFor, cartCount, CART_COOKIE };
+module.exports = { getOrCreateCart, cartItems, summarize, shippingFor, shippingPreview, cartCount, CART_COOKIE };

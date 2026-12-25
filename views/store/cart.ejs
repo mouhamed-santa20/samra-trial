@@ -54,10 +54,10 @@
       <dl>
         <dt>إجمالي المنتجات</dt><dd class="num"><%= money(sum.subtotal) %></dd>
         <% if (sum.discount) { %><dt>الخصم <%= sum.coupon ? '(' + sum.coupon.code + ')' : '' %></dt><dd class="num">− <%= money(sum.discount) %></dd><% } %>
-        <dt>الشحن</dt><dd class="num"><%= cart.governorate_id ? (sum.freeShipping ? 'مجاني' : money(ship.cost)) : 'يتحدد بالمحافظة' %></dd>
+        <dt>الشحن</dt><dd class="num"><%= cart.governorate_id ? (sum.freeShipping ? 'مجاني' : money(ship.cost)) : (typeof shipPreview !== 'undefined' && shipPreview.mode === 'fixed' ? money(shipPreview.cost) : (typeof shipPreview !== 'undefined' && shipPreview.mode === 'from' ? 'من ' + money(shipPreview.cost) : 'بيتحسب بعد العنوان')) %></dd>
         <div class="grand" style="display:flex;justify-content:space-between;grid-column:1/-1">
-          <span>الإجمالي</span>
-          <span class="num"><%= money(sum.subtotal - sum.discount + (sum.freeShipping ? 0 : ship.cost)) %></span>
+          <span>الإجمالي<%= (cart.governorate_id || (typeof shipPreview !== 'undefined' && shipPreview.mode !== 'later')) ? '' : ' (قبل الشحن)' %></span>
+          <span class="num"><%= money(sum.subtotal - sum.discount + (sum.freeShipping ? 0 : (cart.governorate_id ? ship.cost : (typeof shipPreview !== 'undefined' ? shipPreview.cost : 0)))) %></span>
         </div>
       </dl>
       <% if (sum.couponMessage) { %><div class="alert alert--err" style="margin-top:12px"><%= sum.couponMessage %></div><% } %>

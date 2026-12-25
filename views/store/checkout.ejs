@@ -92,16 +92,28 @@
           <div class="num" style="font-size:12.5px"><%= money(l.line_total) %></div>
         </div>
       <% }); %>
+      <%
+        // الشحن بيتعرض قبل التأكيد بنفس الرقم اللي هيظهر في صفحة الطلب
+        var sp = (typeof shipPreview !== 'undefined' && shipPreview) ? shipPreview : { mode: 'later', cost: 0 };
+        var shipNowFree = ship.free || sum.freeShipping;
+        var shipKnown = !!cart.governorate_id || sp.mode === 'fixed' || shipNowFree;
+        var shipShown = shipNowFree ? 'مجاني'
+          : (cart.governorate_id ? money(ship.cost)
+          : (sp.mode === 'fixed' ? money(sp.cost)
+          : (sp.mode === 'from' ? 'من ' + money(sp.cost) : 'بيتحسب بعد العنوان')));
+        var shipAdded = shipNowFree ? 0 : (cart.governorate_id ? ship.cost : sp.cost);
+      %>
       <dl style="margin-top:12px">
         <dt>إجمالي المنتجات</dt><dd class="num"><%= money(sum.subtotal) %></dd>
         <% if (sum.discount) { %><dt>الخصم</dt><dd class="num">− <%= money(sum.discount) %></dd><% } %>
-        <dt>الشحن</dt><dd class="num" id="shipCell"><%= cart.governorate_id ? (sum.freeShipping ? 'مجاني' : money(ship.cost)) : '—' %></dd>
+        <dt>الشحن</dt><dd class="num" id="shipCell"><%= shipShown %></dd>
         <% if (sum.coupon) { %><dt>الكوبون</dt><dd class="num"><%= sum.coupon.code %></dd><% } %>
         <div class="grand" style="display:flex;justify-content:space-between;grid-column:1/-1">
-          <span>الإجمالي</span>
-          <span class="num" id="grandCell"><%= money(sum.subtotal - sum.discount + (sum.freeShipping ? 0 : ship.cost)) %></span>
+          <span>الإجمالي<%= shipKnown ? '' : ' (قبل الشحن)' %></span>
+          <span class="num" id="grandCell"><%= money(sum.subtotal - sum.discount + shipAdded) %></span>
         </div>
       </dl>
+      <p class="muted" style="font-size:11px;margin-top:6px" id="totalNote"><%= shipKnown ? 'الإجمالي ده هو اللي هيتدفع بالظبط، ومش بيتغير بعد التأكيد.' : 'الشحن بيتحسب بعد ما تختار المحافظة.' %></p>
       <form method="post" action="/cart/coupon" class="coupon-row" style="margin-top:10px">
         <input type="hidden" name="back" value="/checkout">
         <input class="input" name="coupon_code" placeholder="كود الخصم" value="<%= cart.coupon_code || '' %>">
@@ -118,7 +130,8 @@
   var areas = <%- JSON.stringify(typeof areas !== 'undefined' ? areas : {}) %>;
   var days = <%- JSON.stringify((govs || []).reduce(function(o,g){ o[g.id] = [g.delivery_days_min, g.delivery_days_max]; return o; }, {})) %>;
   var base = <%= sum.subtotal - sum.discount %>;
-  var free = <%= sum.freeShipping ? 'true' : 'false' %>;
+  var free = <%= (ship.free || sum.freeShipping) ? 'true' : 'false' %>;
+  var preview = { mode: <%- JSON.stringify(sp.mode) %>, cost: <%= sp.cost %> };
   var sel = document.getElementById('govSelect');
   function fmt(n){ return (n/100).toLocaleString('en-EG') + ' ج.م'; }
   function fillAreas(){
@@ -136,9 +149,16 @@
     var opt = sel.options[sel.selectedIndex];
     var cost = opt ? parseInt(opt.getAttribute('data-cost') || '0', 10) : 0;
     fillAreas();
-    if (!sel.value) { document.getElementById('shipCell').textContent = '—'; document.getElementById('grandCell').textContent = fmt(base); return; }
+    var note = document.getElementById('totalNote');
+    if (!sel.value) {
+      document.getElementById('shipCell').textContent = preview.mode === 'fixed' ? fmt(preview.cost) : (preview.mode === 'from' ? 'من ' + fmt(preview.cost) : 'بيتحسب بعد العنوان');
+      document.getElementById('grandCell').textContent = fmt(base + (free ? 0 : preview.cost));
+      if (note) note.textContent = preview.mode === 'later' ? 'الشحن بيتحسب بعد ما تختار المحافظة.' : 'الإجمالي ده هو اللي هيتدفع بالظبط، ومش بيتغير بعد التأكيد.';
+      return;
+    }
     document.getElementById('shipCell').textContent = free ? 'مجاني' : fmt(cost);
     document.getElementById('grandCell').textContent = fmt(base + (free ? 0 : cost));
+    if (note) note.textContent = 'الإجمالي ده هو اللي هيتدفع بالظبط، ومش بيتغير بعد التأكيد.';
   };
   fillAreas();
   document.querySelectorAll('.pay').forEach(function(p){

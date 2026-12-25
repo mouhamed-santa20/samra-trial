@@ -28,7 +28,7 @@ function storeSettings() {
   s.pay = payInfo(s);
   return s;
 }
-const { getOrCreateCart, cartItems, summarize, shippingFor, cartCount } = require('../lib/cart');
+const { getOrCreateCart, cartItems, summarize, shippingFor, shippingPreview, cartCount } = require('../lib/cart');
 const { validateCoupon } = require('../lib/coupons');
 const { createOrder } = require('../lib/orders');
 const { str, int, isEgyptPhone, normalizePhone } = require('../lib/validate');
@@ -208,7 +208,7 @@ router.get('/p/:slug', (req, res) => {
 /* ---------- cart ---------- */
 router.get('/cart', (req, res) => {
   const v = cartView(req, res);
-  res.render('store/cart', { title: 'السلة', hideFab: true, ...v, govs: db.prepare('SELECT * FROM governorates WHERE is_active = 1 ORDER BY sort_order').all(), s: storeSettings() });
+  res.render('store/cart', { title: 'السلة', hideFab: true, ...v, shipPreview: shippingPreview(), govs: db.prepare('SELECT * FROM governorates WHERE is_active = 1 ORDER BY sort_order').all(), s: storeSettings() });
 });
 
 router.post('/cart/add', (req, res) => {
@@ -279,7 +279,7 @@ router.get('/checkout', (req, res) => {
   if (!v.items.length) return res.redirect('/cart');
   res.render('store/checkout', {
     formToken: checkoutToken(res, req),
-    title: 'إتمام الطلب', hideFab: true, ...v, s: storeSettings(),
+    title: 'إتمام الطلب', hideFab: true, ...v, s: storeSettings(), shipPreview: shippingPreview(),
     govs: checkoutGovs(), areas: govAreas(), utm: res.locals.utm || {},
     trackEvent: { name: 'begin_checkout', params: { currency: 'EGP', value: (v.sum.subtotal - v.sum.discount) / 100, items: v.sum.lines.length } },
   });
@@ -323,7 +323,7 @@ router.post('/checkout', (req, res) => {
   }
   if (errs.length) {
     return res.status(400).render('store/checkout', {
-      title: 'إتمام الطلب', ...v, s, govs: checkoutGovs(), areas: govAreas(), utm: res.locals.utm || {},
+      title: 'إتمام الطلب', ...v, s, shipPreview: shippingPreview(), govs: checkoutGovs(), areas: govAreas(), utm: res.locals.utm || {},
       errors: errs, form: req.body,
     });
   }
@@ -360,7 +360,7 @@ router.post('/checkout', (req, res) => {
   } catch (e) {
     const msg = e.code === 'STOCK' ? 'أحد المقاسات نفد من المخزون أثناء إتمام الطلب. راجع السلة.' : 'حصل خطأ في إنشاء الطلب، جرّب تاني.';
     res.status(409).render('store/checkout', {
-      title: 'إتمام الطلب', ...v, s, govs: checkoutGovs(), areas: govAreas(), utm: res.locals.utm || {},
+      title: 'إتمام الطلب', ...v, s, shipPreview: shippingPreview(), govs: checkoutGovs(), areas: govAreas(), utm: res.locals.utm || {},
       errors: [msg], form: req.body,
     });
   }

@@ -22,7 +22,7 @@ function storeSettings() {
     s.trial = true;
     s.instapay_handle = '';
     s.vodafone_cash_number = '';
-    s.payment_note = 'نسخة تجريبية: الدفع الحقيقي متوقف، والطلب بيتسجل بدون أي تحصيل. الدفع عند الاستلام متاح للتجربة.';
+    s.payment_note = 'نسخة تجريبية: الدفع الحقيقي متوقف، والطلب بيتسجل بدون أي تحصيل.';
   }
   // what the customer can actually pay with: COD always, transfers only when the data is saved
   s.pay = payInfo(s);

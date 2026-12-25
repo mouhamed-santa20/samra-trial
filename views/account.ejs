@@ -1,0 +1,23 @@
+<%- include('partials/head') %>
+<div class="page-head">
+  <div>
+    <h1 class="page-title">حسابي</h1>
+    <div class="page-sub">تغيير كلمة المرور الخاصة بك — من غير ما تحتاج حد</div>
+  </div>
+</div>
+
+<% if (ok) { %><div class="alert alert--ok" style="margin-bottom:14px"><%= ok %></div><% } %>
+<% if (err) { %><div class="alert alert--err" style="margin-bottom:14px"><%= err %></div><% } %>
+
+<form class="card" method="post" action="/admin/account/password" style="max-width:520px">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="card__head"><div class="card__title">تغيير كلمة المرور</div><div class="card__sub">٨ حروف على الأقل</div></div>
+  <div class="card__body">
+    <div class="field"><label class="label">كلمة المرور الحالية</label><input class="input" type="password" name="current_password" autocomplete="current-password" required></div>
+    <div class="field"><label class="label">كلمة المرور الجديدة</label><input class="input" type="password" name="new_password" autocomplete="new-password" minlength="8" required></div>
+    <div class="field"><label class="label">تأكيد كلمة المرور الجديدة</label><input class="input" type="password" name="confirm_password" autocomplete="new-password" minlength="8" required></div>
+    <div class="muted" style="font-size:12px;margin:10px 0 14px">بعد الحفظ، كل الأجهزة التانية اللي داخلة بحسابك هتخرج تلقائيًا.</div>
+    <button class="btn">حفظ كلمة المرور</button>
+  </div>
+</form>
+<%- include('partials/foot') %>

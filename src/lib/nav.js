@@ -12,4 +12,5 @@ module.exports = [
   { area: 'settings', href: '/admin/settings', label: 'إعدادات المتجر' },
   { area: 'settings', href: '/admin/pages', label: 'صفحات الموقع' },
   { area: 'users', href: '/admin/users', label: 'المستخدمون والصلاحيات' },
+  { area: 'dashboard', href: '/admin/account', label: 'حسابي وكلمة المرور' },
 ];

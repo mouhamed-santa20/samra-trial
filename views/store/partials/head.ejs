@@ -19,6 +19,14 @@
 <body>
 <% if (s.trial) { %><div style="background:#3C2028;color:#F2E8D9;text-align:center;font-size:11.5px;padding:7px 12px;letter-spacing:.02em">نسخة تجريبية — الأسعار والمنتجات تحت المراجعة</div><% } %>
 <div class="announce"><%= s.shipping_note || 'الشحن لكل محافظات مصر' %></div>
+<div class="shopbar">
+  <div class="shopbar__row">
+    <span class="shopbar__item"><b>مفتوح</b> <%= s.hours_note || 'من ١٠ صباحًا لـ ١٠ مساءً' %></span>
+    <a class="shopbar__item" href="tel:<%= s.phone || '' %>">اتصل بينا</a>
+    <a class="shopbar__item" href="<%= s.map_url || '#' %>" target="_blank" rel="noopener"><%= s.address || 'الخانكة — القليوبية' %> · الخريطة</a>
+  </div>
+  <div class="shopbar__row shopbar__row--policy"><%= s.policy_line || '' %></div>
+</div>
 <header class="site-header">
   <div class="site-header__row">
     <button class="site-header__burger" id="burger" aria-label="القائمة">☰</button>

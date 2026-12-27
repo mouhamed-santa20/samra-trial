@@ -24,6 +24,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
+html,body{overflow-x:hidden}
 html{overflow-x:clip}
 body{overflow-x:clip}
 body{background:var(--paper);color:var(--ink);font-family:var(--text);font-size:14px;line-height:1.75;-webkit-font-smoothing:antialiased}
@@ -125,8 +126,9 @@ p{margin:0 0 12px}
 .chip--on{background:var(--burgundy);color:#fff;border-color:var(--burgundy)}
 
 /* ---------- product page ---------- */
-.pdp{display:grid;grid-template-columns:1fr;gap:20px;padding:18px 0 40px}
-@media(min-width:900px){.pdp{grid-template-columns:1.15fr .85fr;gap:44px;padding:28px 0 60px;align-items:start}}
+.pdp{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:18px 0 40px}
+.pdp > *{min-width:0}
+@media(min-width:900px){.pdp{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:44px;padding:28px 0 60px;align-items:start}}
 .gallery__main{background:var(--card);border:1px solid var(--line);aspect-ratio:4/5;position:relative}
 .gallery__main img{width:100%;height:100%;object-fit:contain;padding:8px}
 .gallery__thumbs{display:flex;gap:8px;margin-top:8px;overflow-x:auto}
@@ -273,3 +275,22 @@ textarea.input{min-height:80px;resize:vertical}
 .stars-input input:checked ~ label,.stars-input label:hover,.stars-input label:hover ~ label{color:var(--gold)}
 .review-name-opt .pay{border-color:var(--line);background:var(--card)}
 .review-name-opt .pay.on{border-color:var(--burgundy)}
+
+/* ---------- شريط المتجر: المواعيد والعنوان والخريطة والسياسة ---------- */
+.shopbar{background:var(--paper-2);border-bottom:1px solid var(--line);font-size:11px;color:var(--ink-2)}
+.shopbar__row{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;padding:7px 16px;max-width:var(--max);margin:0 auto;text-align:center}
+.shopbar__row--policy{border-top:1px solid var(--line);color:var(--ink-3);font-size:10.5px;padding-top:6px;padding-bottom:6px}
+.shopbar__item{display:inline-flex;gap:5px;align-items:center;white-space:nowrap}
+.shopbar__item b{font-weight:600;color:var(--ink)}
+.shopbar a.shopbar__item{border-bottom:1px solid var(--line-2);padding-bottom:1px}
+@media(max-width:420px){
+  .shopbar__row{gap:8px 12px;padding:6px 12px;font-size:10.5px}
+  .shopbar__row--policy{font-size:10px;line-height:1.7}
+}
+.pcard__sizes{font-size:10.5px;color:var(--ink-3);margin-top:3px;line-height:1.7;overflow-wrap:anywhere}
+
+.wa-ask{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.wa-ask .btn{width:100%;padding:12px 10px;font-size:12.5px}
+.pdp__sizes{font-size:11.5px;color:var(--ink-2);margin:10px 0 4px}
+.pdp__sizes span{font-family:var(--display);color:var(--ink)}
+.pdp__policy{font-size:11px;color:var(--ink-3);line-height:1.8;margin-top:6px}

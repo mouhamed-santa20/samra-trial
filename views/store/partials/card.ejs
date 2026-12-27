@@ -16,5 +16,6 @@
       <% if (p.colors_count) { var n = p.colors_count; var word = n === 1 ? 'لون واحد' : (n === 2 ? 'لونان' : (n <= 10 ? n + ' ألوان' : n + ' لون')); %>
         <span class="pcard__colors"><span class="muted" style="font-size:10.5px"><%= word %></span></span><% } %>
     </div>
+    <% if (p.sizes_avail) { %><div class="pcard__sizes">المقاسات: <span dir="ltr"><%= p.sizes_avail %></span></div><% } %>
   </div>
 </a>

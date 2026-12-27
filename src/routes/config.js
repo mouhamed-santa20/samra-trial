@@ -216,7 +216,8 @@ router.get('/reports/export.csv', requireArea('reports'), (req, res) => {
 /* ======================= SETTINGS ======================= */
 const SETTING_FIELDS = ['store_name_ar', 'store_name_en', 'tagline', 'phone', 'whatsapp', 'email', 'address',
   'instagram', 'facebook', 'tiktok', 'telegram', 'whatsapp_channel', 'ga4_id', 'meta_pixel_id', 'shipping_note', 'return_policy_note',
-  'tiktok_pixel_id', 'gsc_verification', 'meta_capi_token', 'instapay_handle', 'vodafone_cash_number', 'payment_note'];
+  'tiktok_pixel_id', 'gsc_verification', 'meta_capi_token', 'instapay_handle', 'vodafone_cash_number', 'payment_note',
+  'hours_note', 'map_url'];
 
 router.get('/settings', requireArea('settings'), (req, res) => {
   res.render('settings/index', { title: 'إعدادات المتجر', s: settingsAll() });

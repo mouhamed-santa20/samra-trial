@@ -26,6 +26,17 @@ function storeSettings() {
   }
   // what the customer can actually pay with: COD always, transfers only when the data is saved
   s.pay = payInfo(s);
+  /* سطر السياسة: الشحن والتوصيل والاستبدال — من نفس الإعدادات اللي بتظهر في الصفحات */
+  try {
+    const pv = require('../lib/cart').shippingPreview();
+    const days = db.prepare('SELECT MIN(delivery_days_min) a, MAX(delivery_days_max) b FROM governorates WHERE is_active = 1').get();
+    const ar = n => Number(n).toLocaleString('ar-EG', { useGrouping: false });
+    const shipTxt = pv.mode === 'fixed' ? ('شحن ' + ar(pv.cost / 100) + ' ج.م لكل المحافظات') : 'الشحن بيتحسب حسب المحافظة';
+    const daysTxt = (days && days.a && days.b) ? ('توصيل ' + ar(days.a) + '–' + ar(days.b) + ' أيام عمل') : '';
+    s.policy_line = [shipTxt, daysTxt, s.return_policy_note || 'استبدال واسترجاع خلال ١٤ يوم'].filter(Boolean).join(' · ');
+  } catch (e) { s.policy_line = s.shipping_note || ''; }
+  if (!s.map_url) s.map_url = 'https://maps.google.com/?q=' + encodeURIComponent(s.address || 'الخانكة القليوبية');
+  if (!s.hours_note) s.hours_note = 'من ١٠ صباحًا لـ ١٠ مساءً، طول أيام الأسبوع';
   return s;
 }
 const { getOrCreateCart, cartItems, summarize, shippingFor, shippingPreview, cartCount } = require('../lib/cart');
@@ -44,7 +55,11 @@ const CARD_SQL = `
     (SELECT COUNT(DISTINCT v.color_id) FROM product_variants v WHERE v.product_id = p.id AND v.is_active = 1) AS colors_count,
     (SELECT IFNULL(SUM(v.stock_qty - v.reserved_qty),0) FROM product_variants v WHERE v.product_id = p.id AND v.is_active = 1) AS avail,
     (SELECT IFNULL(SUM(oi.qty),0) FROM order_items oi JOIN orders o ON o.id = oi.order_id WHERE oi.product_id = p.id AND o.status = 'delivered') AS sold_delivered,
-    (SELECT IFNULL(SUM(oi.qty),0) FROM order_items oi JOIN orders o ON o.id = oi.order_id WHERE oi.product_id = p.id AND o.status NOT IN ('cancelled','returned','delivery_failed')) AS sold_open
+    (SELECT IFNULL(SUM(oi.qty),0) FROM order_items oi JOIN orders o ON o.id = oi.order_id WHERE oi.product_id = p.id AND o.status NOT IN ('cancelled','returned','delivery_failed')) AS sold_open,
+    (SELECT GROUP_CONCAT(nm, ' · ') FROM (
+        SELECT s2.name AS nm FROM product_variants v2 JOIN sizes s2 ON s2.id = v2.size_id
+        WHERE v2.product_id = p.id AND v2.is_active = 1 AND (v2.stock_qty - v2.reserved_qty) > 0
+        GROUP BY s2.id ORDER BY s2.sort_order)) AS sizes_avail
   FROM products p LEFT JOIN categories c ON c.id = p.category_id`;
 
 function publishedProducts(extraWhere = '1=1', args = [], order = 'p.id DESC', limit = 12) {
@@ -211,7 +226,7 @@ router.get('/p/:slug', (req, res) => {
 /* ---------- cart ---------- */
 router.get('/cart', (req, res) => {
   const v = cartView(req, res);
-  res.render('store/cart', { title: 'السلة', hideFab: true, ...v, shipPreview: shippingPreview(), govs: db.prepare('SELECT * FROM governorates WHERE is_active = 1 ORDER BY sort_order').all(), s: storeSettings() });
+  res.render('store/cart', { title: 'السلة', ...v, shipPreview: shippingPreview(), govs: db.prepare('SELECT * FROM governorates WHERE is_active = 1 ORDER BY sort_order').all(), s: storeSettings() });
 });
 
 router.post('/cart/add', (req, res) => {
@@ -282,7 +297,7 @@ router.get('/checkout', (req, res) => {
   if (!v.items.length) return res.redirect('/cart');
   res.render('store/checkout', {
     formToken: checkoutToken(res, req),
-    title: 'إتمام الطلب', hideFab: true, ...v, s: storeSettings(), shipPreview: shippingPreview(),
+    title: 'إتمام الطلب', ...v, s: storeSettings(), shipPreview: shippingPreview(),
     govs: checkoutGovs(), areas: govAreas(), utm: res.locals.utm || {},
     trackEvent: { name: 'begin_checkout', params: { currency: 'EGP', value: (v.sum.subtotal - v.sum.discount) / 100, items: v.sum.lines.length } },
   });
@@ -424,7 +439,7 @@ router.get('/order/:number', (req, res) => {
   const s = storeSettings();
   const waText = waOrderMessage(order, items, s);
   res.render('store/order', {
-    title: `طلب ${order.order_number}`, hideFab: true, order, items, history, s,
+    title: `طلب ${order.order_number}`, order, items, history, s,
     waUrl: waUrlFor(waText, s), waText, autoSend: req.query.send === '1',
     count: cartCount(getOrCreateCart(req, res)),
     trackEvent: { name: 'purchase', params: { transaction_id: order.order_number, currency: 'EGP', value: order.total / 100, shipping: order.shipping_total / 100, items: items.length } },

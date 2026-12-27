@@ -80,9 +80,15 @@
         </div>
       </form>
 
-      <div class="pdp__note">
-        <span>الدفع عند الاستلام</span><% if (s.pay.instapay) { %><span>إنستاباي</span><% } %><% if (s.pay.vodafone) { %><span>فودافون كاش</span><% } %><span>استبدال خلال ١٤ يوم</span>
+      <div class="pdp__sizes">
+        <% var availSizes = []; colors.forEach(function(c){ (c.sizes||[]).forEach(function(z){ if (z.available > 0 && availSizes.indexOf(z.size) === -1) availSizes.push(z.size); }); }); %>
+        <% if (availSizes.length) { %>المقاسات المتاحة: <span dir="ltr"><%= availSizes.join(' · ') %></span><% } else { %>كل المقاسات خلصت من المخزون<% } %>
       </div>
+
+      <div class="pdp__note">
+        <span>الدفع عند الاستلام</span><% if (s.pay.instapay) { %><span>إنستاباي</span><% } %><% if (s.pay.vodafone) { %><span>فودافون كاش</span><% } %><span>استبدال واسترجاع خلال ١٤ يوم</span>
+      </div>
+      <div class="pdp__policy"><%= s.policy_line || '' %></div>
 
       <div class="pdp__meta">
         <% if (p.description) { %>
@@ -154,9 +160,14 @@
         <a class="btn btn--ghost btn--wide" href="/review">قيّم طلبك</a>
       </div>
 
-      <a class="btn btn--ghost btn--wide" style="margin-top:14px" target="_blank" rel="noopener" id="waOrder"
-         data-wa="<%= s.whatsapp || '' %>" data-name="<%= p.name_ar %>" data-color="<%= (colors[0] && colors[0].name) || '' %>" data-price="<%= money(p.price) %>" data-link="<%= (s.site_url || '') + '/p/' + p.slug %>"
-         href="https://wa.me/<%= s.whatsapp || '' %>?text=<%= encodeURIComponent('استفسار عن ' + p.name_ar + ((colors[0] && colors[0].name) ? ' — ' + colors[0].name : '') + ' — ' + money(p.price)) %>">اسأل على واتساب</a>
+      <div class="wa-ask">
+        <a class="btn btn--ghost" target="_blank" rel="noopener" id="waOrder"
+           data-wa="<%= s.whatsapp || '' %>" data-name="<%= p.name_ar %>" data-color="<%= (colors[0] && colors[0].name) || '' %>" data-price="<%= money(p.price) %>" data-link="<%= (s.site_url || '') + '/p/' + p.slug %>"
+           href="https://wa.me/<%= s.whatsapp || '' %>?text=<%= encodeURIComponent('استفسار عن ' + p.name_ar + ((colors[0] && colors[0].name) ? ' — ' + colors[0].name : '') + ' — ' + money(p.price)) %>">اسأل على واتساب</a>
+        <a class="btn btn--ghost" target="_blank" rel="noopener" id="waSize"
+           data-wa="<%= s.whatsapp || '' %>" data-name="<%= p.name_ar %>"
+           href="https://wa.me/<%= s.whatsapp || '' %>?text=<%= encodeURIComponent('استفسار عن المقاس: ' + p.name_ar) %>">اسأل عن المقاس</a>
+      </div>
     </div>
   </div>
 
@@ -264,6 +275,15 @@
     lines.push('الرابط: ' + (waBtn.getAttribute('data-link') || ''));
     var num = String(waBtn.getAttribute('data-wa') || '').replace(/\D/g, '');
     waBtn.href = 'https://wa.me/' + num + '?text=' + encodeURIComponent(lines.join('\n'));
+    var sizeBtn = document.getElementById('waSize');
+    if (sizeBtn) {
+      var sNum = String(sizeBtn.getAttribute('data-wa') || '').replace(/\D/g, '');
+      var sLines = ['استفسار عن المقاس', '', 'المنتج: ' + (sizeBtn.getAttribute('data-name') || '')];
+      if (c.name) sLines.push('اللون: ' + c.name);
+      if (sizeName) sLines.push('المقاس اللي محتار فيه: ' + sizeName);
+      sLines.push('الرابط: ' + (waBtn.getAttribute('data-link') || ''));
+      sizeBtn.href = 'https://wa.me/' + sNum + '?text=' + encodeURIComponent(sLines.join('\n'));
+    }
   }
   updateWa();
 

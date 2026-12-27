@@ -47,6 +47,8 @@ const defaults = {
   ga4_id: '', meta_pixel_id: '',
   instapay_handle: '', vodafone_cash_number: '',
   payment_note: '',
+  hours_note: 'من ١٠ صباحًا لـ ١٠ مساءً، طول أيام الأسبوع',
+  map_url: '',
   site_url: 'https://samraegypt.com',
 };
 for (const [k, v] of Object.entries(defaults)) {

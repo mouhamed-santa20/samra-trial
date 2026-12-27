@@ -155,8 +155,8 @@
       </div>
 
       <a class="btn btn--ghost btn--wide" style="margin-top:14px" target="_blank" rel="noopener" id="waOrder"
-         data-wa="<%= s.whatsapp || '' %>" data-name="<%= p.name_ar %>" data-price="<%= money(p.price) %>" data-link="<%= (s.site_url || '') + '/p/' + p.slug %>"
-         href="https://wa.me/<%= s.whatsapp || '' %>?text=<%= encodeURIComponent('استفسار عن: ' + p.name_ar) %>">اطلب عبر واتساب</a>
+         data-wa="<%= s.whatsapp || '' %>" data-name="<%= p.name_ar %>" data-color="<%= (colors[0] && colors[0].name) || '' %>" data-price="<%= money(p.price) %>" data-link="<%= (s.site_url || '') + '/p/' + p.slug %>"
+         href="https://wa.me/<%= s.whatsapp || '' %>?text=<%= encodeURIComponent('استفسار عن ' + p.name_ar + ((colors[0] && colors[0].name) ? ' — ' + colors[0].name : '') + ' — ' + money(p.price)) %>">اسأل على واتساب</a>
     </div>
   </div>
 
@@ -256,11 +256,10 @@
     var sizeName = '';
     Array.prototype.forEach.call(sizeList.children, function(x){ if (x.classList.contains('on')) sizeName = x.textContent; });
     var n = parseInt(qty.value, 10) || 1;
-    var lines = ['طلب من متجر SAMRA', ''];
+    var lines = ['استفسار من متجر SAMRA', ''];
     lines.push('المنتج: ' + (waBtn.getAttribute('data-name') || ''));
-    lines.push('اللون: ' + (c.name || '—'));
-    lines.push('المقاس: ' + (sizeName || '—'));
-    lines.push('الكمية: ' + n);
+    lines.push('اللون: ' + (c.name || waBtn.getAttribute('data-color') || '—'));
+    if (sizeName) lines.push('المقاس: ' + sizeName);
     lines.push('السعر: ' + (waBtn.getAttribute('data-price') || ''));
     lines.push('الرابط: ' + (waBtn.getAttribute('data-link') || ''));
     var num = String(waBtn.getAttribute('data-wa') || '').replace(/\D/g, '');

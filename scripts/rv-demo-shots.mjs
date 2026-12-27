@@ -1,0 +1,17 @@
+import puppeteer from 'puppeteer-core';
+import fs from 'fs';
+const OUT = '/downloads/samra-reviews-demo';
+fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
+const B = 'https://samra-trial.onrender.com';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox','--disable-dev-shm-usage','--disable-gpu'] });
+const p = await b.newPage();
+await p.setViewport({ width: 390, height: 900, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+const wait = ms => new Promise(r => setTimeout(r, ms));
+await p.goto(B + '/review', { waitUntil: 'domcontentloaded' }); await wait(500);
+console.log('HINT ' + JSON.stringify(await p.evaluate(() => { const t = document.body.innerText; const m = t.match(/للتجربة:[^\n]*/); return m ? m[0] : 'none'; })));
+await p.screenshot({ path: `${OUT}/01-review-with-demo-hint.png`, fullPage: true });
+await p.goto(B + '/review/demo2026', { waitUntil: 'domcontentloaded' }); await wait(500);
+console.log('DEMO ' + JSON.stringify(await p.evaluate(() => ({ title: document.title, order: (document.body.innerText.match(/SM-\d{2}-\d{4}/) || [''])[0], stars: document.querySelectorAll('.stars-input input').length }))));
+await p.screenshot({ path: `${OUT}/02-demo-review-form.png`, fullPage: true });
+await b.close();
+console.log('done');

@@ -1,0 +1,16 @@
+import puppeteer from 'puppeteer-core';
+const OUT='/downloads/samra-confirm', B='http://127.0.0.1:3504';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage']});
+const p=await b.newPage(); await p.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+await p.goto(B+'/',{waitUntil:'networkidle2'}); await wait(800);
+await p.screenshot({path:`${OUT}/06-home-hero.png`});
+console.log('hero img:', await p.evaluate(()=>document.querySelector('.hero__media img')?.currentSrc.split('/').pop()));
+await p.evaluate(()=>document.getElementById('new').scrollIntoView({block:'start'})); await wait(600);
+await p.screenshot({path:`${OUT}/07-new-grid.png`});
+console.log('card imgs:', await p.evaluate(()=>[...document.querySelectorAll('#new .pcard__media img')].map(i=>i.currentSrc.split('/').pop()).join(' | ')));
+await p.goto(B+'/p/bomber',{waitUntil:'networkidle2'}); await wait(700);
+await p.screenshot({path:`${OUT}/08-pdp.png`});
+console.log('pdp main:', await p.evaluate(()=>document.getElementById('mainImg')?.currentSrc.split('/').pop()));
+console.log('thumbs:', await p.evaluate(()=>[...document.querySelectorAll('.thumbs img, .pdp__thumbs img, [class*=thumb] img')].map(i=>i.currentSrc.split('/').pop()).join(' | ')));
+await b.close();

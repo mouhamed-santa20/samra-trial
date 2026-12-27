@@ -4,7 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const multer = require('multer');
 const sharp = require('sharp');
-const { db, settingsAll, settingsGet, availableOf } = require('../db');
+const { db, settingsAll, settingsGet, availableOf, audit } = require('../db');
 const { payInfo } = require('../lib/pay');
 
 // نسخة التجربة: نفس المتجر، بس الدفع الحقيقي متوقف ومفيش أي بيانات تخص صاحب العلامة
@@ -439,12 +439,40 @@ router.get('/order/:number', (req, res) => {
   }
   const s = storeSettings();
   const waText = waOrderMessage(order, items, s);
+  const changeWaText = 'مرحبًا سمرة، عايز أعدل حاجة في طلب رقم ' + order.order_number + '.' +
+    (order.change_request ? '\nالمطلوب: ' + order.change_request : '');
   res.render('store/order', {
+    changeWaUrl: waUrlFor(changeWaText, s), changeWaText,
     title: `طلب ${order.order_number}`, order, items, history, s,
     waUrl: waUrlFor(waText, s), waText, autoSend: req.query.send === '1',
     count: cartCount(getOrCreateCart(req, res)),
     trackEvent: { name: 'purchase', params: { transaction_id: order.order_number, currency: 'EGP', value: order.total / 100, shipping: order.shipping_total / 100, items: items.length } },
   });
+});
+
+/* ---------- customer confirms the order, or asks for a change ---------- */
+function orderByNumber(n) { return db.prepare('SELECT * FROM orders WHERE order_number = ?').get(String(n || '').toUpperCase()); }
+
+router.post('/order/:number/confirm', (req, res) => {
+  const order = orderByNumber(req.params.number);
+  if (!order) return res.status(404).render('store/404', { title: 'الطلب غير موجود', s: storeSettings(), count: cartCount(getOrCreateCart(req, res)) });
+  if (req.query.t !== order.access_token) return res.redirect('/track?err=' + encodeURIComponent('من فضلك أدخل رقم الهاتف لتأكيد الطلب'));
+  if (order.confirm_state !== 'confirmed') {
+    db.prepare("UPDATE orders SET confirm_state='confirmed', confirmed_at=COALESCE(confirmed_at, datetime('now')), updated_at=datetime('now') WHERE id=?").run(order.id);
+    audit(null, 'order.confirmed_by_customer', 'order', order.id, { order_number: order.order_number });
+  }
+  res.redirect(`/order/${order.order_number}?t=${order.access_token}&ok=` + encodeURIComponent('تم تأكيد الطلب. شكرًا لك.'));
+});
+
+router.post('/order/:number/change', (req, res) => {
+  const order = orderByNumber(req.params.number);
+  if (!order) return res.status(404).render('store/404', { title: 'الطلب غير موجود', s: storeSettings(), count: cartCount(getOrCreateCart(req, res)) });
+  if (req.query.t !== order.access_token) return res.redirect('/track?err=' + encodeURIComponent('من فضلك أدخل رقم الهاتف لتأكيد الطلب'));
+  const text = String(req.body.change_text || '').trim().slice(0, 600);
+  if (!text) return res.redirect(`/order/${order.order_number}?t=${order.access_token}&err=` + encodeURIComponent('اكتب اللي عايز تغيّره الأول'));
+  db.prepare("UPDATE orders SET confirm_state='change_requested', change_request=?, change_request_at=datetime('now'), updated_at=datetime('now') WHERE id=?").run(text, order.id);
+  audit(null, 'order.change_requested', 'order', order.id, { order_number: order.order_number });
+  res.redirect(`/order/${order.order_number}?t=${order.access_token}&changed=1`);
 });
 
 /* ---------- transfer receipt upload (instapay / vodafone cash) ---------- */

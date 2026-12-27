@@ -35,6 +35,10 @@ function migrate() {
   try { db.exec('ALTER TABLE product_images ADD COLUMN color_id INTEGER REFERENCES colors(id)'); } catch {}
   /* the photo used on cards and the home hero (the gallery keeps its own order) */
   try { db.exec('ALTER TABLE product_images ADD COLUMN is_card INTEGER NOT NULL DEFAULT 0'); } catch {}
+  /* order confirmation by the customer: pending | confirmed | change_requested */
+  try { db.exec("ALTER TABLE orders ADD COLUMN confirm_state TEXT NOT NULL DEFAULT 'pending'"); } catch {}
+  try { db.exec('ALTER TABLE orders ADD COLUMN change_request TEXT'); } catch {}
+  try { db.exec('ALTER TABLE orders ADD COLUMN change_request_at TEXT'); } catch {}
 }
 
 /* ---------- settings ---------- */

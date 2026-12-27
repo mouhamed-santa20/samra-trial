@@ -6,6 +6,34 @@
     <p class="muted" style="margin-top:6px">رقم الطلب <strong class="num" style="color:var(--ink)"><%= order.order_number %></strong> · <%= fmtDate(order.created_at) %></p>
   </div>
 
+  <div class="order-box" id="confirmBox">
+    <% if (order.confirm_state === 'confirmed') { %>
+      <div style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#2f7a4d">✓ الطلب مؤكد</div>
+      <p class="muted" style="font-size:12.5px;margin-top:6px">شكرًا <%= order.customer_name.split(' ')[0] %>، استلمنا تأكيدك على طلب <strong class="num" style="color:var(--ink)"><%= order.order_number %></strong>. لو حصل أي تغيير كلمنا على واتساب ورقم الطلب معانا.</p>
+      <a class="btn btn--ghost btn--wide" href="<%= waUrl %>" target="_blank" rel="noopener">كلّمنا على واتساب</a>
+    <% } else if (order.confirm_state === 'change_requested') { %>
+      <div style="font-size:15px;font-weight:700">وصلنا طلب التعديل</div>
+      <p class="muted" style="font-size:12.5px;margin-top:6px">سجّلنا اللي عايز تغيّره على طلب <strong class="num" style="color:var(--ink)"><%= order.order_number %></strong>. عشان نلحق نعدّله قبل الشحن، ابعتهولنا على واتساب بضغطة واحدة:</p>
+      <div style="background:var(--paper-2);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px;font-size:13px;line-height:1.8"><%= order.change_request %></div>
+      <a class="btn btn--wide" href="<%= changeWaUrl %>" target="_blank" rel="noopener" style="margin-top:10px">ابعت التعديل على واتساب</a>
+      <p class="muted" style="font-size:11.5px;margin-top:8px">أو كلّمنا على <span class="num" dir="ltr"><%= s.phone || s.whatsapp %></span> واذكر رقم الطلب.</p>
+    <% } else { %>
+      <div style="font-size:15px;font-weight:700">راجع طلبك وأكّده</div>
+      <p class="muted" style="font-size:12.5px;margin-top:6px">لو كل حاجة صح، دوس «أكد الطلب» عشان نبدأ التجهيز. ولو فيه حاجة عايز تغيّرها (مقاس، لون، عنوان، كمية) قولنا قبل ما نشحن.</p>
+      <form method="post" action="/order/<%= order.order_number %>/confirm?t=<%= order.access_token %>" style="margin-top:10px">
+        <button class="btn btn--wide" type="submit">أكد الطلب</button>
+      </form>
+      <details style="margin-top:10px">
+        <summary style="cursor:pointer;font-size:13px;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;background:var(--paper)">عايز أعدل حاجة</summary>
+        <form method="post" action="/order/<%= order.order_number %>/change?t=<%= order.access_token %>" style="margin-top:10px">
+          <label class="label" style="display:block;font-size:12px;margin-bottom:6px">اكتب اللي عايز تغيّره</label>
+          <textarea name="change_text" rows="3" maxlength="600" required placeholder="مثال: عايز المقاس L بدل M، أو العنوان اتغيّر" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font-family:inherit;font-size:13px;background:var(--paper)"></textarea>
+          <button class="btn btn--wide" type="submit" style="margin-top:8px">ابعت طلب التعديل</button>
+        </form>
+      </details>
+    <% } %>
+  </div>
+
   <% var flow = ['new','confirmed','preparing','shipped','delivered']; var idx = flow.indexOf(order.status); %>
   <% if (idx >= 0) { %>
   <div class="steps">

@@ -19,6 +19,8 @@ function buildFilters(qs) {
   if (qs.status && qs.status !== 'all') { where.push('o.status = ?'); args.push(qs.status); }
   if (qs.from) { where.push('date(o.created_at) >= date(?)'); args.push(qs.from); }
   if (qs.to) { where.push('date(o.created_at) <= date(?)'); args.push(qs.to); }
+  if (qs.confirm === 'pending') { where.push("o.confirm_state = 'pending'"); }
+  else if (qs.confirm === 'change') { where.push("o.confirm_state = 'change_requested'"); }
   return { w: where.join(' AND '), args };
 }
 
@@ -31,6 +33,8 @@ router.get('/orders', requireArea('orders'), (req, res) => {
     FROM orders o WHERE ${w} ORDER BY o.id DESC LIMIT ? OFFSET ?`).all(...args, per, (page - 1) * per);
   const counts = { all: db.prepare('SELECT COUNT(*) n FROM orders').get().n };
   for (const r of db.prepare('SELECT status, COUNT(*) n FROM orders GROUP BY status').all()) counts[r.status] = r.n;
+  counts.confirm_pending = db.prepare("SELECT COUNT(*) n FROM orders WHERE confirm_state = 'pending'").get().n;
+  counts.confirm_change = db.prepare("SELECT COUNT(*) n FROM orders WHERE confirm_state = 'change_requested'").get().n;
   const sum = db.prepare(`SELECT IFNULL(SUM(total),0) s FROM orders o WHERE ${w}`).get(...args).s;
   res.render('orders/list', { title: 'الطلبات', rows, total, page, per, pages: Math.max(1, Math.ceil(total / per)), counts, sum });
 });

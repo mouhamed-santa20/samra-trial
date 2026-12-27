@@ -16,6 +16,8 @@
   <% STATUS_ORDER.forEach(function(s){ %>
     <a href="/admin/orders?status=<%= s %>" class="<%= q.status === s ? 'active' : '' %>"><%= STATUS[s].ar %> <span class="n"><%= counts[s] || 0 %></span></a>
   <% }); %>
+  <a href="/admin/orders?confirm=pending" class="<%= q.confirm === 'pending' ? 'active' : '' %>" style="margin-inline-start:12px">بانتظار تأكيد العميل <span class="n"><%= counts.confirm_pending || 0 %></span></a>
+  <a href="/admin/orders?confirm=change" class="<%= q.confirm === 'change' ? 'active' : '' %>">طلب تعديل <span class="n"><%= counts.confirm_change || 0 %></span></a>
 </div>
 
 <div class="card" style="margin-top:0">
@@ -50,7 +52,12 @@
             <td class="t-sub"><%= o.governorate_name || '—' %></td>
             <td class="num t-sub"><%= o.items %></td>
             <td class="num"><%= money(o.total) %></td>
-            <td><span class="badge badge--<%= STATUS[o.status].cls %>"><%= STATUS[o.status].ar %></span></td>
+            <td>
+              <span class="badge badge--<%= STATUS[o.status].cls %>"><%= STATUS[o.status].ar %></span>
+              <% if (o.confirm_state === 'confirmed') { %><span class="badge" style="background:#e6f2e9;color:#2f7a4d">مؤكد</span>
+              <% } else if (o.confirm_state === 'change_requested') { %><span class="badge" style="background:#f6e2e2;color:#8a2b2b">طلب تعديل</span>
+              <% } else { %><span class="badge" style="background:#f6ecda;color:#9a6415">بانتظار التأكيد</span><% } %>
+            </td>
             <td class="num t-sub"><%= fmtDate(o.created_at) %></td>
           </tr>
         <% }); %>

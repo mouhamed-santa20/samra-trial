@@ -18,6 +18,27 @@
   </div>
 </div>
 
+<div class="card" style="margin-top:0;margin-bottom:14px">
+  <div class="card__head"><div class="card__title">تأكيد العميل</div>
+    <div class="card__sub">
+      <% if (order.confirm_state === 'confirmed') { %><span class="badge" style="background:#e6f2e9;color:#2f7a4d">مؤكد</span>
+      <% } else if (order.confirm_state === 'change_requested') { %><span class="badge" style="background:#f6e2e2;color:#8a2b2b">طلب تعديل</span>
+      <% } else { %><span class="badge" style="background:#f6ecda;color:#9a6415">بانتظار التأكيد</span><% } %>
+    </div>
+  </div>
+  <div class="card__body">
+    <% if (order.confirm_state === 'confirmed') { %>
+      <div style="font-size:13px">العميل أكد الطلب<%= order.confirmed_at ? ' — ' + fmtDate(order.confirmed_at) : '' %>.</div>
+    <% } else if (order.confirm_state === 'change_requested') { %>
+      <div style="font-size:13px;margin-bottom:8px">العميل طلب تعديل<%= order.change_request_at ? ' — ' + fmtDate(order.change_request_at) : '' %>:</div>
+      <div style="background:#fdf3f3;border:1px solid #f0d6d6;border-radius:10px;padding:10px;font-size:13px;line-height:1.8;white-space:pre-wrap"><%= order.change_request %></div>
+      <div class="muted" style="font-size:12px;margin-top:8px">كلّمه على <span class="num" dir="ltr"><%= order.customer_phone %></span> قبل الشحن.</div>
+    <% } else { %>
+      <div style="font-size:13px">لسه العميل ما أكدش الطلب. دي الطلبات اللي محتاجة مكالمة قبل الشحن.</div>
+    <% } %>
+  </div>
+</div>
+
 <div class="grid grid-2-1">
   <div>
     <div class="card" style="margin-top:0">

@@ -1,0 +1,13 @@
+import puppeteer from 'puppeteer-core';
+const OUT='/downloads/samra-crops', B='http://127.0.0.1:3505';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage']});
+const p=await b.newPage(); await p.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+await p.goto(B+'/',{waitUntil:'networkidle2'}); await wait(800);
+await p.screenshot({path:`${OUT}/01-home.png`});
+await p.evaluate(()=>document.getElementById('new').scrollIntoView({block:'start'})); await wait(600);
+await p.screenshot({path:`${OUT}/02-card.png`});
+await p.goto(B+'/p/bomber',{waitUntil:'networkidle2'}); await wait(700);
+await p.screenshot({path:`${OUT}/03-pdp.png`});
+console.log('main:',await p.evaluate(()=>document.getElementById('mainImg')?.currentSrc.split('/').pop()));
+await b.close();

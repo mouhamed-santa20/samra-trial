@@ -45,9 +45,10 @@
         <div class="opt">
           <div class="opt__head"><span class="label">اللون</span><span class="muted" id="colorName" style="font-size:11.5px"><%= colors[0].name %></span></div>
           <div class="colors" id="colorList">
+            <% var allHex = colors.every(function(c){ return !!c.hex; }); %>
             <% colors.forEach(function(c, i){ %>
               <button type="button" class="color-btn <%= i === 0 ? 'on' : '' %>" data-i="<%= i %>" data-color-id="<%= c.id %>">
-                <% if (c.hex) { %><span class="swatch" style="background:<%= c.hex %>"></span><% } %><%= c.name %>
+                <% if (allHex) { %><span class="swatch" style="background:<%= c.hex %>"></span><% } %><%= c.name %>
               </button>
             <% }); %>
           </div>

@@ -83,6 +83,7 @@
       </dl>
       <p class="help" style="margin-top:10px">الربح = الإيراد المسلّم − تكلفة البضاعة − تكلفة الشحن الفعلية − شحن المرتجع وفشل التسليم. مش شامل المصاريف التشغيلية (إيجار، رواتب، إعلانات).</p>
       <% if (!agg.shipping_actual) { %><p class="help" style="margin-top:6px;color:var(--danger)">تكلفة الشحن الفعلية مسجّلة صفر لكل الطلبات — حدّدها من صفحة الشحن أو من صفحة كل طلب، وإلا الربح محسوب بزيادة.</p><% } %>
+      <% if (typeof missingCost !== 'undefined' && missingCost) { %><p class="help" style="margin-top:6px;color:var(--danger)"><%= missingCost %> منتج من غير سعر تكلفة مسجّل — الربح محسوب بزيادة لحد ما تدخّل التكلفة من صفحة المنتج.</p><% } %>
     </div>
   </div>
 </div>

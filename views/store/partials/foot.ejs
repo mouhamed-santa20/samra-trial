@@ -6,7 +6,7 @@
         <img src="/img/mark-full.png" alt="SAMRA">
         <p style="margin:0 0 4px;letter-spacing:.22em;font-size:10.5px;color:#F2E8D9">WEAR CONFIDENCE</p>
         <p style="margin:0 0 6px"><%= s.tagline || 'هدوم. تدوم.' %></p>
-        <p style="margin:0;font-size:11.5px;color:#C9B7A4"><%= s.address || 'مركز الخانكة — القليوبية' %></p>
+        <p style="margin:0;font-size:11.5px;color:#C9B7A4"><%= s.address || 'أبو زعبل — القليوبية' %></p>
       </div>
       <div>
         <h4>تسوق</h4>
@@ -40,7 +40,7 @@
     </div>
     <div class="footer-bottom">
       <span>SAMRA | WEAR CONFIDENCE · <%= s.tagline || 'هدوم. تدوم.' %></span>
-      <span>الدفع: <%= s.pay.line %></span>
+      <span>الدفع: <%= (s.pay && s.pay.line) || 'كاش عند الاستلام' %></span>
       <span><a href="/pages/privacy">الخصوصية</a> · <a href="/pages/terms">الشروط</a></span>
     </div>
   </div>

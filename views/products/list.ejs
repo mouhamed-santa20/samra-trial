@@ -60,7 +60,7 @@
             </td>
             <td class="t-sub"><%= p.cat || '—' %></td>
             <td class="num"><%= money(p.price) %><% if (p.compare_price) { %><div class="t-sub" style="text-decoration:line-through"><%= money(p.compare_price) %></div><% } %></td>
-            <td class="num t-sub"><%= money(p.cost_price) %></td>
+            <td class="num t-sub"><%= p.cost_price ? money(p.cost_price) : '—' %></td>
             <td class="num"><span class="badge <%= p.avail <= 0 ? 'badge--cancelled' : (p.avail <= 5 ? 'badge--preparing' : 'badge--delivered') %>"><%= p.avail %></span></td>
             <td>
               <% if (p.is_active) { %><span class="badge badge--ok">ظاهر</span><% } else { %><span class="badge badge--off">مخفي</span><% } %>

@@ -33,6 +33,8 @@ function migrate() {
   }
   /* per-image colour link (gallery follows the chosen colour) */
   try { db.exec('ALTER TABLE product_images ADD COLUMN color_id INTEGER REFERENCES colors(id)'); } catch {}
+  /* the photo used on cards and the home hero (the gallery keeps its own order) */
+  try { db.exec('ALTER TABLE product_images ADD COLUMN is_card INTEGER NOT NULL DEFAULT 0'); } catch {}
 }
 
 /* ---------- settings ---------- */

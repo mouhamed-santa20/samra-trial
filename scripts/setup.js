@@ -34,7 +34,7 @@ if (db.prepare('SELECT COUNT(*) n FROM sizes').get().n === 0) {
 const defaults = {
   store_name_ar: 'سمرة', store_name_en: 'SAMRA', tagline: 'هدوم. تدوم.',
   phone: '+201015373674', whatsapp: '201015373674', email: '',
-  address: 'الخانكة — القليوبية',
+  address: 'أبو زعبل — القليوبية',
   facebook: 'https://www.facebook.com/samra.official.eg',
   instagram: 'https://www.instagram.com/samra.official.eg/',
   tiktok: 'https://www.tiktok.com/@samra5854',
@@ -47,7 +47,7 @@ const defaults = {
   ga4_id: '', meta_pixel_id: '',
   instapay_handle: '', vodafone_cash_number: '',
   payment_note: '',
-  hours_note: 'من ١٠ صباحًا لـ ١٠ مساءً، طول أيام الأسبوع',
+  hours_note: 'يوميًا من ١٢ الظهر لـ١٢ بالليل',
   map_url: '',
   site_url: 'https://samraegypt.com',
 };
@@ -74,10 +74,10 @@ const STORY = [
 const PAGES = [
   ['about', 'عن سمرة', `<div class="story">${STORY.map(p => `<p>${p}</p>`).join('')}</div>
 <p>سمرة شركة ملابس أسسها الحاج اسماعيل عبده اسماعيل ابوجبل سنة 1995، وفضلت شغل عيلة في تجارة الملابس بجودة عالية وسعر مناسب.</p>
-<p>نؤمن أن الأناقة مش مجرد مظهر.. لكنها اختيار يعكس شخصيتك وثقتك بنفسك. أهلاً بيك في سمرة، وجهتك لاكتشاف أحدث موديلات الملابس الرجالي وأحدث الإصدارات والعروض. الشحن لجميع محافظات مصر. المكان: مركز الخانكة، القليوبية.</p>`],
+<p>نؤمن أن الأناقة مش مجرد مظهر.. لكنها اختيار يعكس شخصيتك وثقتك بنفسك. أهلاً بيك في سمرة، وجهتك لاكتشاف أحدث موديلات الملابس الرجالي وأحدث الإصدارات والعروض. الشحن لجميع محافظات مصر. المكان: أبو زعبل — القليوبية، جنب سمرة كيدز للأطفال وعيادة الدكتور سليم قاسم.</p>`],
   ['contact', 'اتصل بنا', `<p>واتساب واتصال: <a href="tel:{{phone}}" dir="ltr">{{phone}}</a> · <a href="{{whatsapp}}" target="_blank" rel="noopener">واتساب</a></p>
 <p>فيسبوك: <a href="{{facebook}}" target="_blank" rel="noopener">SAMRA</a> · إنستجرام: <a href="{{instagram}}" target="_blank" rel="noopener">samra.official.eg</a></p>
-<p>المكان: مركز الخانكة — القليوبية.</p>
+<p>المكان: أبو زعبل — القليوبية، جنب سمرة كيدز للأطفال وعيادة الدكتور سليم قاسم.</p>
 <h3>طرق الدفع</h3>
 <p>{{pay_line}}.</p>
 <p>{{pay_transfer}}</p>`],

@@ -3,7 +3,7 @@
 <section class="hero">
   <div class="hero__media">
     <% if (hero && hero.img) { %>
-      <img src="<%= hero.img %>" alt="<%= hero.name_ar %>">
+      <a href="/p/<%= hero.slug %>" aria-label="<%= hero.name_ar %>"><img src="<%= hero.img %>" alt="<%= hero.name_ar %>"></a>
     <% } else { %>
       <img src="/img/placeholder-wide.svg" alt="SAMRA — الصور قريبًا" style="height:auto">
     <% } %>
@@ -12,6 +12,9 @@
     <div class="label" style="margin-bottom:8px"><%= s.store_name_en || 'SAMRA' %> | WEAR CONFIDENCE</div>
     <h1>أناقتك تبدأ من اختيارك.</h1>
     <p><%= s.store_name_ar || 'سمرة' %> — <%= s.tagline || 'هدوم. تدوم.' %> ملابس رجالي بخامة نضيفة وتفصيل محترم، بتتعمل عشان تلبسها كل يوم وتفضل معاك.</p>
+    <% if (hero) { %>
+      <a class="hero__product" href="/p/<%= hero.slug %>">المنتج المميز: <%= hero.name_ar %> — <%= money(hero.price) %></a>
+    <% } %>
     <a class="btn" href="/new">تسوق أحدث الموديلات</a>
   </div>
 </section>

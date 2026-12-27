@@ -1,0 +1,21 @@
+import puppeteer from 'puppeteer-core';
+import fs from 'fs';
+const OUT = '/downloads/samra-six-live';
+fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
+const B = 'https://samra-trial.onrender.com';
+const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox','--disable-dev-shm-usage','--disable-gpu'] });
+const p = await b.newPage();
+await p.setViewport({ width: 390, height: 900, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+const wait = ms => new Promise(r => setTimeout(r, ms));
+await p.goto(B + '/p/lorbiana-jacket', { waitUntil: 'domcontentloaded', timeout: 60000 }); await wait(700);
+console.log('BAR ' + JSON.stringify(await p.evaluate(() => { const b = document.querySelector('.shopbar'); return b ? b.innerText.replace(/\s+/g, ' ') : 'none'; })));
+const y = await p.evaluate(() => { const e = document.querySelector('.wa-ask'); return e ? e.getBoundingClientRect().top + window.scrollY : 0; });
+await p.evaluate(v => window.scrollTo(0, Math.max(0, v - 430)), y); await wait(400);
+await p.screenshot({ path: `${OUT}/01-product-page.png` });
+await p.evaluate(() => window.scrollTo(0, 0)); await wait(300);
+await p.screenshot({ path: `${OUT}/02-product-top-shopbar.png` });
+// الفاب على صفحة السلة
+await p.goto(B + '/cart', { waitUntil: 'domcontentloaded' }); await wait(500);
+console.log('FAB_CART ' + JSON.stringify(await p.evaluate(() => { const f = document.querySelector('.whatsapp-fab'); return f ? { visible: !!f.offsetParent, href: f.href } : null; })));
+await p.screenshot({ path: `${OUT}/03-cart-floating-wa.png` });
+await b.close(); console.log('done');

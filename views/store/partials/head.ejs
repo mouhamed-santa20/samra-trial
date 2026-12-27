@@ -21,9 +21,9 @@
 <div class="announce"><%= s.shipping_note || 'الشحن لكل محافظات مصر' %></div>
 <div class="shopbar">
   <div class="shopbar__row">
-    <span class="shopbar__item"><b>مفتوح</b> <%= s.hours_note || 'من ١٠ صباحًا لـ ١٠ مساءً' %></span>
+    <span class="shopbar__item"><b>مفتوح</b> <%= s.hours_note || 'يوميًا من ١٢ الظهر لـ١٢ بالليل' %></span>
     <a class="shopbar__item" href="tel:<%= s.phone || '' %>">اتصل بينا</a>
-    <a class="shopbar__item" href="<%= s.map_url || '#' %>" target="_blank" rel="noopener"><%= s.address || 'الخانكة — القليوبية' %> · الخريطة</a>
+    <a class="shopbar__item" href="<%= s.map_url || '#' %>" target="_blank" rel="noopener"><%= s.address || 'أبو زعبل — القليوبية' %> · الخريطة</a>
   </div>
   <div class="shopbar__row shopbar__row--policy"><%= s.policy_line || '' %></div>
 </div>

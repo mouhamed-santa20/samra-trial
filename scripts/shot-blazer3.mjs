@@ -1,0 +1,10 @@
+import puppeteer from 'puppeteer-core';
+const OUT='/downloads/samra-blazer', B='http://127.0.0.1:3502';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage']});
+const p=await b.newPage(); await p.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+await p.goto(B+'/c/jackets',{waitUntil:'networkidle2'}); await wait(700);
+await p.evaluate(()=>window.scrollBy(0,520)); await wait(600);
+await p.screenshot({path:`${OUT}/05-jackets-blazer-card.png`});
+console.log(await p.evaluate(()=>[...document.querySelectorAll('.pcard')].map(c=>c.innerText.replace(/\n/g,' | ')).join(' // ')));
+await b.close();

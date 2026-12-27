@@ -35,8 +35,8 @@ function storeSettings() {
     const daysTxt = (days && days.a && days.b) ? ('توصيل ' + ar(days.a) + '–' + ar(days.b) + ' أيام عمل') : '';
     s.policy_line = [shipTxt, daysTxt, s.return_policy_note || 'استبدال واسترجاع خلال ١٤ يوم'].filter(Boolean).join(' · ');
   } catch (e) { s.policy_line = s.shipping_note || ''; }
-  if (!s.map_url) s.map_url = 'https://maps.google.com/?q=' + encodeURIComponent(s.address || 'الخانكة القليوبية');
-  if (!s.hours_note) s.hours_note = 'من ١٠ صباحًا لـ ١٠ مساءً، طول أيام الأسبوع';
+  if (!s.map_url) s.map_url = 'https://maps.google.com/?q=30.247839,31.353663';
+  if (!s.hours_note) s.hours_note = 'يوميًا من ١٢ الظهر لـ١٢ بالليل';
   return s;
 }
 const { getOrCreateCart, cartItems, summarize, shippingFor, shippingPreview, cartCount } = require('../lib/cart');
@@ -51,7 +51,7 @@ const router = express.Router();
 /* ---------- helpers ---------- */
 const CARD_SQL = `
   SELECT p.*, c.name_ar AS cat_name, c.slug AS cat_slug,
-    (SELECT i.path FROM product_images i WHERE i.product_id = p.id ORDER BY i.sort_order, i.id LIMIT 1) AS img,
+    (SELECT i.path FROM product_images i WHERE i.product_id = p.id ORDER BY i.is_card DESC, i.sort_order, i.id LIMIT 1) AS img,
     (SELECT COUNT(DISTINCT v.color_id) FROM product_variants v WHERE v.product_id = p.id AND v.is_active = 1) AS colors_count,
     (SELECT IFNULL(SUM(v.stock_qty - v.reserved_qty),0) FROM product_variants v WHERE v.product_id = p.id AND v.is_active = 1) AS avail,
     (SELECT IFNULL(SUM(oi.qty),0) FROM order_items oi JOIN orders o ON o.id = oi.order_id WHERE oi.product_id = p.id AND o.status = 'delivered') AS sold_delivered,
@@ -147,7 +147,8 @@ router.get('/', (req, res) => {
     FROM categories c WHERE c.is_active = 1 AND c.show_in_menu = 1
       AND (SELECT COUNT(*) FROM products p WHERE p.category_id = c.id AND p.deleted_at IS NULL AND p.is_active = 1) > 0
     ORDER BY c.sort_order, c.name_ar`).all();
-  const hero = newArrivals.find(p => p.img) || newArrivals[0] || null;
+  // البطل في الرئيسية: المنتج المميز اللي عليه صورة، وإلا أحدث منتج عليه صورة
+  const hero = newArrivals.find(p => p.is_featured && p.img) || newArrivals.find(p => p.img) || newArrivals[0] || null;
   const reviews = db.prepare("SELECT r.*, p.name_ar, p.slug FROM reviews r JOIN products p ON p.id = r.product_id WHERE r.status='published' ORDER BY r.id DESC LIMIT 3").all();
   for (const r of reviews) r.author_display = r.show_name ? r.author_name : 'عميل SAMRA';
   const story = page('about');
@@ -188,7 +189,7 @@ function listing(req, res, { base, title, where, args, defaultSort }) {
 
 router.get('/c/:slug', (req, res) => {
   const cat = db.prepare('SELECT * FROM categories WHERE slug = ? AND is_active = 1').get(req.params.slug);
-  if (!cat) return res.status(404).render('store/404', { title: 'التصنيف غير موجود', count: cartCount(getOrCreateCart(req, res)) });
+  if (!cat) return res.status(404).render('store/404', { title: 'التصنيف غير موجود', s: storeSettings(), count: cartCount(getOrCreateCart(req, res)) });
   listing(req, res, {
     base: '/c/' + cat.slug, title: cat.name_ar,
     where: '(p.category_id = ? OR p.category_id IN (SELECT id FROM categories WHERE parent_id = ?))',
@@ -213,7 +214,7 @@ router.get('/search', (req, res) => {
 /* ---------- product ---------- */
 router.get('/p/:slug', (req, res) => {
   const data = productBySlug(req.params.slug);
-  if (!data) return res.status(404).render('store/404', { title: 'المنتج غير موجود', count: cartCount(getOrCreateCart(req, res)) });
+  if (!data) return res.status(404).render('store/404', { title: 'المنتج غير موجود', s: storeSettings(), count: cartCount(getOrCreateCart(req, res)) });
   const s = storeSettings();
   res.render('store/product', {
     title: data.p.name_ar, s, ...data,
@@ -421,7 +422,7 @@ function waUrlFor(text, s) {
 /* ---------- order confirmation + tracking ---------- */
 router.get('/order/:number', (req, res) => {
   const order = db.prepare('SELECT * FROM orders WHERE order_number = ?').get(req.params.number);
-  if (!order) return res.status(404).render('store/404', { title: 'الطلب غير موجود', count: cartCount(getOrCreateCart(req, res)) });
+  if (!order) return res.status(404).render('store/404', { title: 'الطلب غير موجود', s: storeSettings(), count: cartCount(getOrCreateCart(req, res)) });
   if (req.query.t !== order.access_token) {
     return res.redirect('/track?err=' + encodeURIComponent('من فضلك أدخل رقم الهاتف لتأكيد الطلب'));
   }
@@ -453,7 +454,7 @@ const receiptUpload = multer({ storage: multer.memoryStorage(), limits: { fileSi
 
 router.post('/order/:number/receipt', receiptUpload.single('receipt'), async (req, res) => {
   const order = db.prepare('SELECT * FROM orders WHERE order_number = ?').get(String(req.params.number || '').toUpperCase());
-  if (!order) return res.status(404).render('store/404', { title: 'الطلب غير موجود', count: 0 });
+  if (!order) return res.status(404).render('store/404', { title: 'الطلب غير موجود', s: storeSettings(), count: 0 });
   if (req.query.t !== order.access_token) return res.redirect('/track?err=' + encodeURIComponent('من فضلك أدخل رقم الهاتف لتأكيد الطلب'));
   if (!req.file) return res.redirect(`/order/${order.order_number}?t=${order.access_token}&err=` + encodeURIComponent('اختار صورة الإيصال الأول'));
   if (!/^image\//.test(req.file.mimetype)) return res.redirect(`/order/${order.order_number}?t=${order.access_token}&err=` + encodeURIComponent('الملف لازم يكون صورة'));
@@ -574,12 +575,13 @@ function renderPageBody(html, s) {
     .replace(/\{\{phone\}\}/g, s.phone || '')
     .replace(/\{\{facebook\}\}/g, s.facebook || '')
     .replace(/\{\{instagram\}\}/g, s.instagram || '')
+    .replace(/\{\{hours\}\}/g, s.hours_note || '')
     .replace(/\{\{pay_line\}\}/g, (s.pay && s.pay.line) || 'كاش عند الاستلام')
     .replace(/\{\{pay_transfer\}\}/g, (s.pay && s.pay.transferNote) || '');
 }
 router.get('/pages/:slug', (req, res) => {
   const p = page(req.params.slug);
-  if (!p) return res.status(404).render('store/404', { title: 'الصفحة غير موجودة', count: cartCount(getOrCreateCart(req, res)) });
+  if (!p) return res.status(404).render('store/404', { title: 'الصفحة غير موجودة', s: storeSettings(), count: cartCount(getOrCreateCart(req, res)) });
   const ps = storeSettings();
   p.body_html = renderPageBody(p.body_html, ps);
   res.render('store/page', { title: p.title_ar, p, s: ps, count: cartCount(getOrCreateCart(req, res)) });

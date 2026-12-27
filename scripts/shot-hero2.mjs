@@ -1,0 +1,11 @@
+import puppeteer from 'puppeteer-core';
+const B='http://127.0.0.1:3200';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage']});
+const p=await b.newPage(); await p.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+await p.goto(B+'/',{waitUntil:'networkidle2'}); await wait(900);
+await p.evaluate(()=>document.querySelector('.hero__caption').scrollIntoView({block:'center'}));
+await wait(500);
+await p.screenshot({path:'/downloads/samra-home/04-hero-caption.png'});
+console.log(await p.evaluate(()=>{const a=document.querySelector('.hero__product'); return a? a.innerText+' -> '+a.href : 'MISSING';}));
+await b.close();

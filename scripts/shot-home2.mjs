@@ -1,0 +1,14 @@
+import puppeteer from 'puppeteer-core';
+const OUT='/downloads/samra-home', B='http://127.0.0.1:3200';
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage']});
+const p=await b.newPage();
+await p.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+await p.goto(B+'/',{waitUntil:'networkidle2'}); await wait(1000);
+await p.screenshot({path:`${OUT}/01-home-hero.png`});
+const hero=await p.evaluate(()=>{const h=document.querySelector('.hero'); return {img:h?.querySelector('img')?.currentSrc, text:h?.innerText.replace(/\n+/g,' | ').slice(0,160)};});
+console.log('HERO:',JSON.stringify(hero));
+await p.screenshot({path:`${OUT}/02-home-full.png`, fullPage:true});
+await p.goto(B+'/p/bomber',{waitUntil:'networkidle2'}); await wait(800);
+await p.screenshot({path:`${OUT}/03-pdp.png`});
+await b.close();

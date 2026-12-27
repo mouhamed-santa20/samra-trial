@@ -187,10 +187,11 @@ router.get('/reports', requireArea('reports'), (req, res) => {
       ${base} ORDER BY o.id DESC LIMIT 25`).all(from, to).map(o => ({ ...o, profit: o.total - o.cogs - o.shipping_cost_actual }));
 
   const pending = db.prepare(`SELECT COUNT(*) n, IFNULL(SUM(total),0) s FROM orders WHERE status IN (${OPEN_STATUSES.map(() => '?').join(',')})`).get(...OPEN_STATUSES);
+  const missingCost = db.prepare("SELECT COUNT(*) n FROM products WHERE deleted_at IS NULL AND (cost_price IS NULL OR cost_price = 0)").get().n;
 
   res.render('reports/index', {
     title: 'التقارير والأرباح', from, to, preset, agg, cogs, profit, aov, byDay, maxRev, byStatus, topProducts, orderProfit, pending,
-    marginPct: agg.revenue_delivered ? (profit / agg.revenue_delivered * 100) : 0, lostShipping, lostCount: lost.n || 0,
+    marginPct: agg.revenue_delivered ? (profit / agg.revenue_delivered * 100) : 0, lostShipping, lostCount: lost.n || 0, missingCost,
   });
 });
 
